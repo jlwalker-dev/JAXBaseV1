@@ -228,7 +228,7 @@ namespace JAXBase.Math
 
                 case "D":   // Date only
                 case "T":   // Datetime
-                    if (DateTime.TryParse(string1, out DateTime dtVal) == false)
+                    if (DateTime.TryParse(string1.Replace("{","").Replace("}",""), out DateTime dtVal) == false)
                         dtVal = DateTime.MinValue;
 
                     result = dtVal.ToString(string2);

@@ -1,6 +1,5 @@
 ﻿using JAXBase.Core;
 using JAXBase.Utilities;
-using Newtonsoft.Json.Linq;
 
 
 namespace JAXBase.Math

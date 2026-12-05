@@ -855,6 +855,11 @@ namespace JAXBase.Core
             JAXObjects.Token answer;
             VarRef var;
 
+            if (expr.Contains("class",StringComparison.OrdinalIgnoreCase))
+            {
+                int iii = 0;
+            }
+
             string thisVar = string.Empty;
 
             try
@@ -872,7 +877,7 @@ namespace JAXBase.Core
                     throw new Exception("41|.null.");
 
                 // Expecting object.property or alias.field
-                if (expr[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
+                if (expr.Length>1 && expr[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
                     expr = expr[2..];
 
                 if (expr.Contains('.'))
@@ -984,8 +989,8 @@ namespace JAXBase.Core
 
                     if (parent is null)
                     {
-                        // ARRAY
-                        result = PluckToken(await GetVarToken(var.varName), var.row, var.col);
+                        // Simple var
+                        result = PluckToken(await GetVarToken("m."+var.varName), var.row, var.col);
                     }
                     else
                     {
@@ -1031,7 +1036,7 @@ namespace JAXBase.Core
 
             if (row > 0 || col > 0)
             {
-                // Return the element
+                // Return the element from the dictionary
                 if (answer.TType.Equals("M"))
                 {
                     // Have a Dictionary
@@ -1068,7 +1073,7 @@ namespace JAXBase.Core
                 }
             }
             else
-                result = answer;    // Return the entire array
+                result = answer;    // Return the entire var reference (simple, array, or object)
 
             return result;
         }
@@ -1208,7 +1213,7 @@ namespace JAXBase.Core
                 char endQuote = '\0';
 
                 // If it's an object m.variable then strip the "m."
-                if (varName[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
+                if (varName.Length>1 && varName[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
                 {
                     if (varName.Replace(".", "").Length + 1 - varName.Length>0)
                     {
