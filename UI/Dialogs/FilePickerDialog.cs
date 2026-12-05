@@ -15,7 +15,7 @@ namespace JAXBase.UI.Dialogs
             this.Title = "Select File";
             this.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White);
 
-            currentDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            currentDirectory = Program.CurrentApp.CurrentDS.JaxSettings.Default;  // Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
             var grid = new Avalonia.Controls.Grid();
             grid.RowDefinitions.Add(new Avalonia.Controls.RowDefinition { Height = Avalonia.Controls.GridLength.Auto });

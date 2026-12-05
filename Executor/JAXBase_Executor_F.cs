@@ -95,6 +95,9 @@ namespace JAXBase.Executor
                                 // Go to the next command after the endfor
                                 Program.CurrentApp.utl.Conv64(f, 3, out string pos);
                                 result = "Y" + pos;
+
+                                // Pop the most recent FOR loop off the stack
+                                AppLoop.PopLoopStack();
                             }
                             else
                                 throw new Exception("1213|");
@@ -137,7 +140,8 @@ namespace JAXBase.Executor
 
 
                     AppLoop.PushLoop(thisLoop);
-                    Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ForLoops[thisLoop].VarName = await AppVars.SetVarFromExpression(vExpr, forStart, true);
+                    Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ForLoops[thisLoop].VarName = vExpr;
+                    await AppVars.SetVarFromExpression(vExpr, forStart, true);
                     Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ForLoops[thisLoop].StepValue = forStep;
                     Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ForLoops[thisLoop].EndValue = forEnd;
                 }

@@ -478,6 +478,11 @@ namespace JAXBase.Executor
                     // --------------------------------------------------
                     // Process the command
                     // --------------------------------------------------
+                    if (cmdString.Equals("endfor", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int iii = 0;
+                    }
+
                     switch (cmdString.ToLower())
                     {
                         case "average":
@@ -492,11 +497,6 @@ namespace JAXBase.Executor
                             break;
 
                         default:
-                            if (cmdString.ToLower().Equals("copy"))
-                            {
-                                int iii = 0;
-                            }
-
                             result = cmdString.ToLower() switch
                             {
                                 "activate" => JAXBase_Executor_A.Activate(this, eCodes),

@@ -647,7 +647,7 @@ namespace JAXBase.Data
                             mInfo = (JAXTables.JAXMemo)DbfInfo.CurrentRow.Rows[DbfInfo.CurrentRecNo - 1][field];
 
                             // If blob/general/memo info requested, see if we need to load it
-                            if (getMemoData && mInfo.Pointer > 0 && mInfo.Changed < 1)
+                            if (getMemoData && mInfo.Changed < 1) //&& mInfo.Pointer > 0
                             {
                                 // Retrieve the missing blob/general/memo field value
                                 byte[] buffer = await CurrentWA.FPTRead(mInfo.Pointer);
@@ -659,7 +659,7 @@ namespace JAXBase.Data
                             }
 
                             // Return the table information
-                            token.Element.Value = mInfo;
+                            token.Element.Value = mInfo.Value == "\0" ? "" : mInfo.Value;
                         }
                         else
                             token.Element.Value = DbfInfo.CurrentRow.Rows[0][field];
@@ -721,12 +721,14 @@ namespace JAXBase.Data
                             mInfo.Value = Encoding.UTF8.GetString(buffer);
                         }
 
-                        token.Element.Value = mInfo;
+                        token.Element.Value = mInfo.Value;
                     }
                     else
                         token.Element.Value = DbfInfo.CurrentRow.Rows[DbfInfo.CurrentRecNo - 1][field];
                 }
-                token.Alias = DbfInfo.Alias;
+
+                // Store the alias.field to the token
+                token.Alias = DbfInfo.Alias + "." + field;
             }
             catch
             {

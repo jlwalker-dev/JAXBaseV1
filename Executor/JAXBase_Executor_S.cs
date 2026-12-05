@@ -678,7 +678,7 @@ namespace JAXBase.Executor
                     JAXObjects.Token varName = await Program.CurrentApp.SolveFromRPNString(eCodes.To[i].Name);
                     string vname = varName.AsString();
 
-                    AppIO.DebugLog($"store {ExprValue.AsString()} to {vname}");
+                    //AppIO.DebugLog($"store {ExprValue.AsString()} to {vname}");
 
                     // Make sure we have a character expression and there's something in it
                     if (string.IsNullOrWhiteSpace(vname) == false)

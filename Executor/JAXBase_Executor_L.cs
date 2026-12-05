@@ -194,7 +194,7 @@ namespace JAXBase.Executor
          * LOOP
          * 
          */
-        public static string Loop( ExecutorCodes eCodes)
+        public static string Loop(ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -211,26 +211,26 @@ namespace JAXBase.Executor
                 switch (loopType[0])
                 {
                     case 'S':   // SCAN
-                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["endscancmd"] + eCodes.SUBCMD + AppClass.cmdEnd;
+                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["endscancmd"] + loopType + AppClass.cmdEnd;
                         break;
 
                     case 'W':   // WHILE
-                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["enddocmd"] + eCodes.SUBCMD + AppClass.cmdEnd;
+                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["enddocmd"] + loopType + AppClass.cmdEnd;
                         break;
 
                     case 'F':   // FOR
-                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["endforcmd"] + eCodes.SUBCMD + AppClass.cmdEnd;
+                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["endforcmd"] + loopType + AppClass.cmdEnd;
                         break;
 
                     case 'U':   // UNTIL
-                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["untilcmd"] + eCodes.SUBCMD + AppClass.cmdEnd;
+                        loop = AppClass.cmdByte + Program.CurrentApp.MiscInfo["untilcmd"] + loopType + AppClass.cmdEnd;
                         break;
 
                     default:    // ERROR
                         throw new Exception("Unsupported loop type " + loopType[0]);
                 }
 
-                int pos = PrgCode.IndexOf(loop);
+                int pos = PrgCode.IndexOf(loop) - 1;
 
                 if (pos < 0)
                     switch (loopType[0])
@@ -249,7 +249,7 @@ namespace JAXBase.Executor
                     }
                 else
                 {
-                    Program.CurrentApp.utl.Conv64(++pos, 3, out result);
+                    Program.CurrentApp.utl.Conv64(pos, 3, out result);
                     result = "X" + result;
                 }
             }

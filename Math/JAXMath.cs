@@ -451,9 +451,20 @@ namespace JAXBase.Math
             mathStack.Clear();
             inArray = 0;
 
+            AppIO.DebugLog($"MathSolve: ENTER rpn.Count={rpn.Count}");
+            int Appii = 0;
+
             foreach (string _rpn in rpn)
             {
-                if (_rpn.Contains("phone", StringComparison.OrdinalIgnoreCase))
+                //AppIO.DebugLog($"MathSolve: {Appii++} -> mathstack.Count={mathStack.Count}, _rpn={_rpn}");
+
+                //for (int ii = 0; ii < mathStack.Count; ii++)
+                //{
+                //    AppIO.DebugLog($"MathSolve: mathstack[{ii}].TType={mathStack.TType(ii)}, mathstack[{ii}].Type={mathStack.Type(ii)}, mathstack[{ii}].Value={mathStack.GetString(ii)}");
+                //}
+
+
+                if (_rpn.Contains("class", StringComparison.OrdinalIgnoreCase))
                 {
                     int iii = 0;
                 }
@@ -1268,6 +1279,7 @@ namespace JAXBase.Math
             else
                 throw new Exception("9989||Math");
 
+            //AppIO.DebugLog($"MathSolve: EXIT mathStack.Count={mathStack.Count}, tAnswer.TType={tAnswer.TType}, tAnswer.Type={tAnswer.Element.Type}, tAnswer.Value={tAnswer.AsString()}");
             return tAnswer;
         }
 
@@ -1626,7 +1638,6 @@ namespace JAXBase.Math
 
             // Last sVar element is the head variable - It has to be an object or table alias
             string sVar = vInfo[^1].AsString();
-            //if (sVar[0] == '_') sVar = sVar[1..];
 
             // Is it an alias.field?
             if (vInfo.Count == 2 && Program.CurrentApp.CurrentDS.IsWorkArea(sVar))
@@ -1641,12 +1652,25 @@ namespace JAXBase.Math
                     notField = false;
                 }
             }
+            else if (vInfo[^1].AsString().Equals("m", StringComparison.OrdinalIgnoreCase) && vInfo.Count > 1)
+            {
+                // Actually this is a m.var reference.
+                // Remove the m. from the list and continue processing
+                vInfo.RemoveAt(vInfo.Count - 1);
+                sVar = "m."+vInfo[^1].AsString().TrimStart('.');
+
+                if (vInfo.Count == 1)
+                {
+                    // It's just a m.var reference, so get the var and return it
+                    sResult = await AppVars.GetVarFromExpression(sVar, null);
+                    return sResult;
+                }
+            }
 
             if (notField)
             {
                 // Not a table.field so look for an object
                 CurrentPart = await AppVars.GetVarFromExpression(sVar, null);
-
 
                 // Is it an object?
                 if (CurrentPart.Element.Type.Equals("O", StringComparison.OrdinalIgnoreCase) == false)

@@ -528,7 +528,7 @@ namespace JAXBase.Math
 
             string probOriginal = prob;
 
-            if (prob.Contains("motor"))
+            if (prob.Contains("upper", StringComparison.OrdinalIgnoreCase))
             {
                 int iii = 0;
             }
@@ -566,20 +566,20 @@ namespace JAXBase.Math
 
                             if (testfunc.Contains('.'))
                             {
-                                //// we're dealing with an object
-                                //string[] testbreak = testfunc.Split('.');
+                                // we're dealing with an object
+                                string[] testbreak = testfunc.Split('.');
 
-                                //// Only the very last list item is looked at and translated back to English
-                                //// As the previous parts are user defined values
-                                //testbreak[^1] = Program.CurrentApp.ActiveLanguagePack.PEMs.TryGetValue(testbreak[^1], out string? p) ? p : testbreak[^1];
+                                // Only the very last list item is looked at and translated back to English
+                                // As the previous parts are user defined values
+                                testbreak[^1] = Program.CurrentApp.ActiveLanguagePack.PEMs.TryGetValue(testbreak[^1], out string? p) ? p : testbreak[^1];
 
-                                //// Put it back together
-                                //StringBuilder tb = new();
-                                //for (int ii = 0; ii < testbreak.Length; ii++)
-                                //    tb.Append(testbreak[ii] + ".");
+                                // Put it back together
+                                StringBuilder tb = new();
+                                for (int ii = 0; ii < testbreak.Length; ii++)
+                                    tb.Append(testbreak[ii] + ".");
 
-                                //// We now have the object with a converted property/method
-                                //testfunc = tb.ToString().TrimEnd('.');
+                                // We now have the object with a converted property/method
+                                testfunc = tb.ToString().TrimEnd('.');
                             }
                             else
                             {
@@ -692,6 +692,11 @@ namespace JAXBase.Math
                                 // mark it as a var
                                 parts[0] = "_" + parts[0];
 
+                                if (parts[0].Contains('m', StringComparison.OrdinalIgnoreCase))
+                                {
+                                    int iii = 0;
+                                }
+
                                 for (int ii = 0; ii < parts.Count; ii++)
                                 {
                                     // Won't accept things like ..a, a..b, a.1, or a._
@@ -705,6 +710,8 @@ namespace JAXBase.Math
                                         nospacesList.Add((ii > 0 ? "." : string.Empty) + parts[ii]);
                                     }
                                 }
+
+                                //nospacesList.Add(vftest);
                             }
                             else
                             {
@@ -784,28 +791,28 @@ namespace JAXBase.Math
 
                             if ("0123456789".Contains(prob[1]) == false)
                             {
-                                // Not a number, is it .T. or .F.?
-                                if (prob.Length > 2 && JAXLib.InListC(prob[..3], ".T.", ".F."))
+                                
+                                if (prob.Length > 2 && JAXLib.InListC(prob[..3], ".T.", ".F."))     // Not a number, is it .T. or .F.?
                                 {
                                     iVar = 3;
                                     nospacesList.Add("L" + prob[..iVar].ToUpper());
                                 }
-                                else if (prob.Length > 3 && prob[..4].Equals(".OR.", ignCase))
+                                else if (prob.Length > 3 && prob[..4].Equals(".OR.", ignCase))      // .OR.?
                                 {
                                     iVar = 4;
                                     nospacesList.Add("|");
                                 }
-                                else if (prob.Length > 4 && prob[..5].Equals(".AND.", ignCase))
+                                else if (prob.Length > 4 && prob[..5].Equals(".AND.", ignCase))     // .AND.?
                                 {
                                     iVar = 5;
                                     nospacesList.Add("&");
                                 }
-                                else if (prob.Length > 4 && prob[..5].Equals(".NOT.", ignCase))
+                                else if (prob.Length > 4 && prob[..5].Equals(".NOT.", ignCase))     // .NOT.?
                                 {
                                     iVar = 5;
                                     nospacesList.Add("!");
                                 }
-                                else if (prob.Length > 5 && prob[..6].Equals(".NULL."))
+                                else if (prob.Length > 5 && prob[..6].Equals(".NULL."))             // .NULL.?
                                 {
                                     iVar = 6;
                                     nospacesList.Add(".NULL.");

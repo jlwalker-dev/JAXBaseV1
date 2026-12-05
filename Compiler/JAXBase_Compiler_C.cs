@@ -1,5 +1,6 @@
 ﻿using JAXBase.Core;
 using JAXBase.Utilities;
+using Renci.SshNet.Messages.Connection;
 
 namespace JAXBase.Compiler
 {
@@ -27,28 +28,30 @@ namespace JAXBase.Compiler
                     //jbc.GetNextToken(cmdRest, string.Empty, out string token);
 
                     cmdRest = jbc.GetNextToken(cmdRest, string.Empty, out string token);
-                    token = token.ToLower();
+                    string clearCmd = token.ToLower();
 
-                    if (jbc.lang!.Abreviations.TryGetValue(token, out string? abbr))
-                        token = abbr.ToLower();
+                    if (jbc.lang!.Abreviations.TryGetValue(clearCmd, out string? abbr))
+                        clearCmd = abbr.ToLower();
 
-                    if (jbc.lang!.CommandParts.TryGetValue(token, out string? cmdPart))
-                        token = cmdPart.ToLower();
+                    if (jbc.lang!.CommandParts.TryGetValue(clearCmd, out string? cmdPart))
+                        clearCmd = cmdPart.ToLower();
 
-                    if (JAXLib.InListC(token, "class", "classlib", "console", "dlls", "program", "read", "resources", "windows"))
+                    if (JAXLib.InListC(clearCmd, "class", "classlib", "console", "dlls", "program", "read", "resource", "resources", "prog", "programs"))
                     {
                         cmdRest = jbc.GetNextToken(cmdRest, string.Empty, out token);
 
-                        string mType = token.ToLower() switch
+                        string mType = clearCmd switch
                         {
                             "class" => "C",
                             "classlib" => "V",
                             "console" => "N",
                             "dlls" => "L",
+                            "programs" => "P",
                             "program" => "P",
                             "prog" => "P",
                             "read" => "A",
                             "resources" => "S",
+                            "resource" => "S",
                             _ => throw new Exception("9999|")
                         };
 
@@ -60,9 +63,11 @@ namespace JAXBase.Compiler
                         {
                             "all" => "*",
                             "debug" => "D",
+                            "event" => "E",
                             "events" => "E",
                             "error" => "R",
                             "errors" => "R",
+                            "field" => "F",
                             "fields" => "F",
                             "memory" => "M",
                             "typeahead" => "T",
