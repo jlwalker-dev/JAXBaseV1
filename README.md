@@ -2,7 +2,7 @@
 A modern take on XBase
 <BR>
 <BR>
-The JAXBase Project is an attempt to create a modern version of the venerable XBase language. It is highly object oriented and most legacy/MS-DOS commands and last-century paradigms have been removed.  The code will become open-source no later than Version 0.8 release and be under the GNU General Public License version 2 (GPL-2.0).
+The JAXBase Project is a modern version of the venerable XBase language. It is highly object oriented and most legacy/MS-DOS commands and last-century paradigms have been removed.  The code is open-source and is under the GNU General Public License version 2 (GPL-2.0).
 <BR>
 <BR>
 ### Current Status
