@@ -339,7 +339,7 @@ namespace JAXBase.Executor
                 if (Array.IndexOf(eCodes.Flags, "noconsole") < 0)
                 {
                     JAXDialogs MsgBox = new();
-                    res = MsgBox.AssertDialog(msg);
+                    res = await MsgBox.AssertDialog(msg);
                 }
 
                 // Once the user choses, write the assert and choice 

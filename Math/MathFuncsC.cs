@@ -50,7 +50,7 @@ namespace JAXBase.Math
                     break;
 
                 case "`CAPSLOCK":                           // Caps key is on
-                    tAnswer.Element.Value = Control.IsKeyLocked(Keys.CapsLock);
+                    tAnswer.Element.Value = Program.CurrentApp.OS == AppClass.OSType.Windows ? Console.CapsLock : false;
                     break;
 
                 case "`CAST":                               // Cast one type to another, usually in a SQL statement

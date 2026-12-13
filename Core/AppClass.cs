@@ -17,6 +17,7 @@ using JAXBase.Utilities;
 using JAXBase.XBase;
 using NodaTime;
 using NodaTime.TimeZones;
+using System.Reflection;
 using System.Net;
 using System.Runtime.InteropServices;
 using static JAXBase.Core.JAXObjects;
@@ -165,7 +166,7 @@ namespace JAXBase.Core
         public readonly string HostName = Dns.GetHostName();
         public readonly string ComputerName = Environment.GetEnvironmentVariable("COMPUTERNAME") ?? Environment.MachineName;
         public readonly OSType OS = OSType.Unknown;
-        public readonly string ExeFolder = JAXLib.JustFullPath(Application.ExecutablePath);
+        public readonly string ExeFolder = JAXLib.JustFullPath(Assembly.GetEntryAssembly()!.Location);
 
         public Avalonia.Controls.Window? WaitWindow = null;
 
@@ -213,16 +214,41 @@ namespace JAXBase.Core
         public List<AppLevel> AppLevels = [];
         public int CurrentAppLevel = 0;
 
-        public bool SuspendFlag = false;      // True= suspend execution
-        public bool CancelFlag = false;       // True= cancel execution
-        public bool RuntimeFlag = false;      // True= running a prg
-        public bool InCompile = false;        // True= in compile cmd
+        public bool SuspendFlag = false;        // True= suspend execution
+        public bool CancelFlag = false;         // True= cancel execution
+        public bool RuntimeFlag = false;        // True= running a prg
 
-        // Used by the Continue command
-        public LoopClass LastLocate = new();
+        // Compile flags
+        private bool _inCompile = false;
+        public bool InCompile {
+            get { return _inCompile; }
+            set
+            {
+                _inCompile = value;
+                if (value == false)
+                {
+                    InCompileFileName = "";
+                    InCompileCommand = "";
+                    InCompileProject = "";
+                    InCompileClass = "";
+                    InCompileProc = "";
+                    InCompileFileProc = "";
+                }
+            }
+        }
+
+        public string InCompileFileName = "";   // Name of file being compiled
+        public string InCompileCommand = "";    // Command line being compiled
+        public string InCompileProject = "";    // Project being compiled
+        public string InCompileClass = "";       // Procedure being compiled
+        public string InCompileProc = "";       // Procedure being compiled
+        public string InCompileFileProc = "";   // File.Class.Proc being compiled
+
+
+        
+        public LoopClass LastLocate = new();    // Used by the Continue command
 
         public List<string> WithHold = [];
-
 
         public bool CreateDebugLog = true;
         public bool ClearActiveWindow = false;
@@ -562,7 +588,7 @@ namespace JAXBase.Core
                 }
 
                 if (inError)
-                    MessageBox.Show("Errors were detected in the jaxbase.ini file - check the log for details", "JAXBase INI Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    await JAXBase.UI.Dialogs.MessageBox.Show("Errors were detected in the jaxbase.ini file - check the log for details", "JAXBase INI Error", JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Warning);
             }
             else
             {

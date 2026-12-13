@@ -852,6 +852,19 @@ namespace JAXBase.Executor
                     // Does the file exists?
                     if (File.Exists(fPath + fileInfo[0]))
                     {
+                        if (fExt.Equals("PROJ", StringComparison.OrdinalIgnoreCase))
+                        {
+                        }
+                        else
+                        {
+                            Program.CurrentApp.InCompileFileName = FQFN;
+
+                            if (File.Exists(FQFN + ".err"))
+                                File.Delete(FQFN + ".err");
+
+                            // Compile the module
+                            cCode = AppHelper.CompileModule(fPath + fileInfo[0], cType);
+                        }
                         // Compile and return compiled filename to cCode
                         cCode = AppHelper.CompileModule(fPath + fileInfo[0], "P");
 
@@ -876,7 +889,7 @@ namespace JAXBase.Executor
             }
 
             AppErrorHandling.ClearErrors();
-            Program.CurrentApp.InCompile = false;
+            Program.CurrentApp.InCompile = false;   // Reset all compile flags
 
             return "";
         }
@@ -890,6 +903,8 @@ namespace JAXBase.Executor
             {
                 if (File.Exists(FQFN))
                 {
+                    Program.CurrentApp.InCompileFileName = FQFN;
+
                     if ("FPMCDRL".Contains(cType))
                         AppHelper.CompileModule(FQFN, "P");
                     else
@@ -912,6 +927,7 @@ namespace JAXBase.Executor
                 Program.CurrentApp.InCompile = false;
             }
 
+            Program.CurrentApp.InCompileFileName = "";
             return result;
         }
 
@@ -1305,8 +1321,8 @@ namespace JAXBase.Executor
                 if (File.Exists(fqfn) && Program.CurrentApp.CurrentDS.JaxSettings.Safety)
                 {
                     // Ask if ok to overwrite
-                    DialogResult dr = MessageBox.Show(string.Format("Overwrite table {0}", fqfn), "WARNING", MessageBoxButtons.YesNo);
-                    overwrite = dr == DialogResult.Yes;
+                    MessageBoxResult dr = await JAXBase.UI.Dialogs.MessageBox.Show(string.Format("Overwrite table {0}", fqfn), "WARNING", JAXBase.UI.Dialogs.MessageBoxButtons.YesNo, JAXBase.UI.Dialogs.MessageBoxIcon.Warning);
+                    overwrite = dr == MessageBoxResult.Yes;
                 }
 
                 // Call the Creation routine

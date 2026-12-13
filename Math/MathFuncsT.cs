@@ -1,6 +1,7 @@
 ﻿using JAXBase.Core;
 using NodaTime;
 using JAXBase.Utilities;
+using System.Text.RegularExpressions;
 
 namespace JAXBase.Math
 {
@@ -36,7 +37,7 @@ namespace JAXBase.Math
                     if (stype1.Equals("N"))
                     {
                         intval2 = App.CurrentDS.JaxSettings.Decimals;
-                        tAnswer.Element.Value = System.Math.Round(System.Math.Tan(val1),intval2);
+                        tAnswer.Element.Value = System.Math.Round(System.Math.Tan(val1), intval2);
                     }
                     else
                         throw new Exception("11|");
@@ -105,15 +106,29 @@ namespace JAXBase.Math
                     tAnswer.Element.Value = Transform(App, pop);
                     break;
 
-                case "`TRIM": // Trim character off back of string
+                case "`TRIM": // Trim character(s) off back of string
                     done = false;
-                    pop[0] = " ";
+                    pop[0] = pop.Count > 1 ? "" : "C ";
+                    bool caseSensitive = false;
+                    if (pop.Count > 1 && pop[1][0] == 'N')
+                    {
+                        caseSensitive = pop[1][1..].Equals("1");
+                        pop[1] = "";
+                    }
 
                     while (!done && string1.Length > 0)
                     {
                         string2 = string1;
                         for (int i = 0; i < pop.Count; i++)
-                            string1 = string1.TrimEnd(pop[i][0]);
+                        {
+                            if (pop[i].Length > 1)
+                            {
+                                // Found a trim character, remove it from the end of the string if it exists
+                                // while being repective of case sensitivity requests
+                                string look4 = (caseSensitive ? @"(?i)[" : "(") + pop[i][1..] + (caseSensitive ? "]" : ")") + @"+$";
+                                string1 = Regex.Replace(string1, look4, "");
+                            }
+                        }
 
                         done = string2.Equals(string1);
                     }
@@ -146,7 +161,7 @@ namespace JAXBase.Math
                     break;
 
                 case "`TYPE":                           // Get the "type" of what's in the string
-                    tAnswer.Element.Value =await JAXType(App, pop);
+                    tAnswer.Element.Value = await JAXType(App, pop);
                     break;
 
                 default:
@@ -228,7 +243,7 @@ namespace JAXBase.Math
 
                 case "D":   // Date only
                 case "T":   // Datetime
-                    if (DateTime.TryParse(string1.Replace("{","").Replace("}",""), out DateTime dtVal) == false)
+                    if (DateTime.TryParse(string1.Replace("{", "").Replace("}", ""), out DateTime dtVal) == false)
                         dtVal = DateTime.MinValue;
 
                     result = dtVal.ToString(string2);

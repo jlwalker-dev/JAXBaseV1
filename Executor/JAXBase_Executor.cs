@@ -358,7 +358,7 @@ namespace JAXBase.Executor
                         if (AppErrorHandling.ErrorCount() > 0)
                         {
                             JAXErrors err = AppErrorHandling.GetCurrentError();
-                            MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
 
                         }
                     }
@@ -370,7 +370,7 @@ namespace JAXBase.Executor
                         // end of execution and we have an outstanding error
                         // we we need to display it for the user
                         JAXErrors err = AppErrorHandling.GetCurrentError();
-                        MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
                     }
                 }
             }
@@ -529,7 +529,7 @@ namespace JAXBase.Executor
                                 "directory" => await JAXBase_Executor_D.Directory(eCodes),
                                 "do" => await JAXBase_Executor_D.Do(eCodes),              // Version 1
                                 "dodefault" => JAXBase_Executor_D.DoDefault(eCodes),
-                                "doevents" => JAXBase_Executor_D.DoEvents(cmdRest),        // Version 1
+                                "doevents" => await JAXBase_Executor_D.DoEvents(cmdRest),        // Version 1
                                 "drop" => JAXBase_Executor_D.Drop(cmdRest),                // Version 1
                                 "edit" => await JAXBase_Executor_E.Edit(eCodes),          // Version 1
                                 "else" => JAXBase_Executor_E.Else(this, eCodes),

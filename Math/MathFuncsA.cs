@@ -17,7 +17,9 @@ using JAXBase.XBase;
 using System.Drawing.Printing;
 using System.Drawing.Text;
 using System.Management;
+using System.Security.Policy;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace JAXBase.Math
 {
@@ -193,7 +195,7 @@ namespace JAXBase.Math
                     {
                         using (InstalledFontCollection col = new())
                         {
-                            foreach (FontFamily fa in col.Families)
+                            foreach (System.Drawing.FontFamily fa in col.Families)
                             {
                                 if (string.IsNullOrWhiteSpace(string2) || fa.Name.Contains(string2, StringComparison.OrdinalIgnoreCase))
                                 {
@@ -961,13 +963,33 @@ namespace JAXBase.Math
                     break;
 
                 case "`ALLTRIM":                                                        // Trim all spaces front and back
-                    if (stype1.Equals("C"))
+                    bool done = false;
+                    pop[0] = pop.Count > 1 ? "" : "C ";
+                    bool caseSensitive = false;
+                    if (pop.Count>1 && pop[1][0] == 'N')
                     {
-                        pop.RemoveAt(0);    // Remove string1
-                        tAnswer = Alltrim(string1, pop);
+                        caseSensitive = pop[1][1..].Equals("1");
+                        pop[1] = "";
                     }
-                    else
-                        throw new Exception("11|");
+
+                    while (!done && string1.Length > 0)
+                    {
+                        string2 = string1;
+                        for (int i = 0; i < pop.Count; i++)
+                        {
+                            if (pop[i].Length > 1)
+                            {
+                                // Found a trim character, remove it from the font and back of the string if it exists
+                                // while being repective of case sensitivity requests
+                                string look4 = caseSensitive ? @"^(?i)[" + pop[i][1..] + @"]+|[" + pop[i][1..] + @"]+$" : @"^(" + pop[i][1..] + @")+|(" + pop[i][1..] + @")+$";
+                                string1 = Regex.Replace(string1, look4, "");
+                            }
+                        }
+
+                        done = string2.Equals(string1);
+                    }
+
+                    tAnswer.Element.Value = string1;
                     break;
 
                 case "`ASC":                                                                // Return the int val of the ascii character

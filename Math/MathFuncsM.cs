@@ -344,17 +344,17 @@ namespace JAXBase.Math
                     string caption = string3;
                     int timeout = intval4;
 
-                    DialogResult dr = JAXLib.JAXMessageBox.Show(text, boxType, caption, timeout);
+                    JAXLib.JAXMessageBox.Result dr = await JAXLib.JAXMessageBox.Show(text, boxType, caption, timeout);
 
                     tAnswer._avalue[0].Value = dr switch
                     {
-                        DialogResult.OK => 1,
-                        DialogResult.Cancel => 2,
-                        DialogResult.Abort => 3,
-                        DialogResult.Retry => 4,
-                        DialogResult.Ignore => 5,
-                        DialogResult.Yes => 6,
-                        DialogResult.No => 7,
+                        JAXLib.JAXMessageBox.Result.OK => 1,
+                        JAXLib.JAXMessageBox.Result.Cancel => 2,
+                        JAXLib.JAXMessageBox.Result.Abort => 3,
+                        JAXLib.JAXMessageBox.Result.Retry => 4,
+                        JAXLib.JAXMessageBox.Result.Ignore => 5,
+                        JAXLib.JAXMessageBox.Result.Yes => 6,
+                        JAXLib.JAXMessageBox.Result.No => 7,
                         _ => 0,
                     };
 
@@ -791,7 +791,7 @@ namespace JAXBase.Math
                     break;
 
                 case "`NUMLOCK":
-                    tAnswer.Element.Value = Control.IsKeyLocked(Keys.NumLock);
+                    tAnswer.Element.Value = false;  // TODO - need to add cross plaform support for this function
                     break;
 
                 case "`NVL":

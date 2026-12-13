@@ -18,6 +18,7 @@
  *      this off my mind.
  *      
  */
+using Avalonia.Input.Platform;
 using JAXBase.Core;
 using System.ComponentModel;
 using System.Globalization;
@@ -26,7 +27,7 @@ using System.Text.RegularExpressions;
 
 namespace JAXBase.UI
 {
-    public class JAXTextBox : TextBox
+    public class JAXTextBox : Avalonia.Controls.TextBox
     {
         private string _format = "";
         private string _mask = "";
@@ -62,12 +63,14 @@ namespace JAXBase.UI
         {
             _value = new JAXObjects.Token();
             _value.Element.MakeNull();
-            TextAlign = HorizontalAlignment.Left;
-            KeyPress += JAXTextBox_KeyPress;
+            TextAlignment = Avalonia.Media.TextAlignment.Left;
+            
+            TextInput += JAXTextBox_KeyPress;
             KeyDown += JAXTextBox_KeyDown;
             TextChanged += JAXTextBox_TextChanged;
-            Leave += JAXTextBox_Leave;
-            Enter += JAXTextBox_Enter;
+            LostFocus += JAXTextBox_Leave;
+            GotFocus += JAXTextBox_Enter;
+            
             UpdateCultureSeparators();
         }
 
@@ -229,51 +232,79 @@ namespace JAXBase.UI
             return c is '9' or '!' or '#' or 'M' or 'm' or 'd' or 'D' or 'y' or 'Y' or 'H' or 'h' or 's' or '.';
         }
 
-        private void JAXTextBox_KeyPress(object? sender, KeyPressEventArgs e)
+
+        // GROK corrected code 2026-12-10
+        private void JAXTextBox_KeyPress(object? sender, Avalonia.Input.TextInputEventArgs e)
         {
-            if (char.IsControl(e.KeyChar)) return;
+            if (string.IsNullOrEmpty(e.Text)) return;
+
+            char ch = e.Text[0];
+            if (char.IsControl(ch)) return;
+
             int pos = SelectionStart;
-            if (pos >= Text.Length) pos = Text.Length - 1;
-            if (!IsInputAllowed(e.KeyChar, pos))
+            if (pos >= Text!.Length) pos = System.Math.Max(0, Text.Length - 1);
+
+            if (!IsInputAllowed(ch, pos))
             {
                 e.Handled = true;
                 return;
             }
+
             // Boolean special cases
             if (_inputType == InputType.BooleanDotTF && pos == 1)
             {
-                char ch = char.ToUpper(e.KeyChar);
-                if (ch != 'T' && ch != 'F') { e.Handled = true; return; }
-                e.KeyChar = ch;
+                char upper = char.ToUpper(ch);
+                if (upper != 'T' && upper != 'F')
+                {
+                    e.Handled = true;
+                    return;
+                }
+                // Avalonia TextInput does not allow modifying e.Text; reject invalid and let TextChanged force case if needed
+                if (ch != upper) e.Handled = true;
             }
             else if ((_inputType == InputType.BooleanTF || _inputType == InputType.BooleanYN) && pos == 0)
             {
-                char ch = char.ToUpper(e.KeyChar);
-                if (_inputType == InputType.BooleanTF && ch != 'T' && ch != 'F') { e.Handled = true; return; }
-                if (_inputType == InputType.BooleanYN && ch != 'Y' && ch != 'N') { e.Handled = true; return; }
-                e.KeyChar = ch;
+                char upper = char.ToUpper(ch);
+                if (_inputType == InputType.BooleanTF && upper != 'T' && upper != 'F')
+                {
+                    e.Handled = true;
+                    return;
+                }
+                if (_inputType == InputType.BooleanYN && upper != 'Y' && upper != 'N')
+                {
+                    e.Handled = true;
+                    return;
+                }
+                if (ch != upper) e.Handled = true;
             }
-            else if (_inputType == InputType.StringUpper || _inputType == InputType.StringWithLiterals || _inputType == InputType.StringNoLiterals)
+            else if (_inputType == InputType.StringUpper ||
+                     _inputType == InputType.StringWithLiterals ||
+                     _inputType == InputType.StringNoLiterals)
             {
-                e.KeyChar = char.ToUpper(e.KeyChar);
+                if (ch != char.ToUpper(ch)) e.Handled = true;
             }
-            // AM/PM input handling
             else if (_inputType == InputType.DateTime && _hasAmPm)
             {
                 int amPmStart = _effectiveMask.IndexOf(_amPmMask);
                 if (amPmStart >= 0 && pos >= amPmStart && pos < amPmStart + 2)
                 {
-                    char ch = char.ToUpper(e.KeyChar);
+                    char upper = char.ToUpper(ch);
                     if (pos == amPmStart)
                     {
-                        if (ch != 'A' && ch != 'P') { e.Handled = true; return; }
+                        if (upper != 'A' && upper != 'P')
+                        {
+                            e.Handled = true;
+                            return;
+                        }
                     }
                     else if (pos == amPmStart + 1)
                     {
-                        if (ch != 'M') { e.Handled = true; return; }
+                        if (upper != 'M')
+                        {
+                            e.Handled = true;
+                            return;
+                        }
                     }
-                    // Force case to match mask
-                    e.KeyChar = (_amPmMask == "pp") ? char.ToLower(e.KeyChar) : char.ToUpper(e.KeyChar);
                 }
             }
         }
@@ -335,55 +366,79 @@ namespace JAXBase.UI
             }
         }
 
-        private void JAXTextBox_KeyDown(object? sender, KeyEventArgs e)
+        private void JAXTextBox_KeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
         {
-            if (e.Control && e.KeyCode == Keys.V)
+            if (e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control) && e.Key == Avalonia.Input.Key.V)
             {
                 e.Handled = true;
-                e.SuppressKeyPress = true;
                 HandlePaste();
             }
-            else if (e.Control && e.KeyCode == Keys.X)
+            else if (e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control) && e.Key == Avalonia.Input.Key.X)
             {
                 e.Handled = true;
                 HandleCut();
             }
-            // Copy uses default behavior (full text)
         }
 
-        private void HandlePaste()
+
+        // GROK corrected code 2026-12-10
+        private async void HandlePaste()
         {
-            if (!Clipboard.ContainsText()) return;
-            string pasted = Clipboard.GetText();
-            int pos = SelectionStart;
-            int len = SelectionLength;
-            StringBuilder newText = new StringBuilder(Text.Substring(0, pos));
-            int maskPos = pos;
+            var topLevel = Avalonia.Controls.TopLevel.GetTopLevel(this);
+            if (topLevel?.Clipboard == null) return;
+
+            var pasted = await topLevel.Clipboard.TryGetTextAsync();
+            if (string.IsNullOrEmpty(pasted)) return;
+
+            int start = SelectionStart;
+            int end = SelectionEnd;
+            int len = end - start;
+
+            var newText = new System.Text.StringBuilder(Text!.Substring(0, start));
+            int maskPos = start;
+
             foreach (char ch in pasted)
             {
                 if (maskPos >= _effectiveMask.Length) break;
+
                 if (IsInputAllowed(ch, maskPos))
                 {
                     newText.Append(ch);
                     maskPos++;
                 }
-                else if (_inputType == InputType.StringNoLiterals && ch == _effectiveMask[maskPos])
+                else if (_inputType == InputType.StringNoLiterals &&
+                         maskPos < _effectiveMask.Length &&
+                         ch == _effectiveMask[maskPos])
                 {
                     maskPos++; // skip literal
                 }
             }
-            newText.Append(Text.Substring(pos + len));
+
+            newText.Append(Text.Substring(end));
             Text = newText.ToString();
-            SelectionStart = pos + (maskPos - pos);
+            SelectionStart = start + (maskPos - start);
+            SelectionEnd = SelectionStart;
         }
 
-        private void HandleCut()
+
+        // GROK corrected code 2026-12-10
+        private async void HandleCut()
         {
-            int pos = SelectionStart;
-            int len = SelectionLength;
-            if (len == 0) return;
-            Text = Text.Substring(0, pos) + Text.Substring(pos + len);
-            SelectionStart = pos;
+            int start = SelectionStart;
+            int end = SelectionEnd;
+            int len = end - start;
+            if (len <= 0) return;
+
+            var topLevel = Avalonia.Controls.TopLevel.GetTopLevel(this);
+            if (topLevel?.Clipboard != null)
+            {
+                string selected = Text!.Substring(start, len);
+                await topLevel.Clipboard.SetTextAsync(selected);
+            }
+
+            Text = Text!.Substring(0, start) + Text!.Substring(end);
+            SelectionStart = start;
+            SelectionEnd = start;
         }
 
         private void JAXTextBox_Leave(object? sender, EventArgs e)

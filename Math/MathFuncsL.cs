@@ -1,5 +1,6 @@
 ﻿using JAXBase.Core;
 using JAXBase.Utilities;
+using System.Text.RegularExpressions;
 
 namespace JAXBase.Math
 {
@@ -195,18 +196,32 @@ namespace JAXBase.Math
 
                 case "`LTRIM":
                     done = false;
-                    pop[0] = " ";
+                    pop[0] = pop.Count > 1 ? "" : "C ";
+                    bool caseSensitive = false;
+                    if (pop.Count > 1 && pop[1][0] == 'N')
+                    {
+                        caseSensitive = pop[1][1..].Equals("1");
+                        pop[1] = "";
+                    }
 
                     while (!done && string1.Length > 0)
                     {
                         string2 = string1;
                         for (int i = 0; i < pop.Count; i++)
-                            string1 = string1.TrimStart(pop[i][0]);
+                        {
+                            if (pop[i].Length > 1)
+                            {
+                                // Found a trim character, remove it from the end of the string if it exists
+                                // while being repective of case sensitivity requests
+                                string look4 = (caseSensitive ? @"^(?i)[" : @"^(") + pop[i][1..] + (caseSensitive ? "]" : ")") + @"+";
+                                string1 = Regex.Replace(string1, look4, "");
+                            }
+                        }
 
                         done = string2.Equals(string1);
                     }
 
-                    tAnswer._avalue[0].Value = string1;
+                    tAnswer.Element.Value = string1;
                     break;
 
                 default:

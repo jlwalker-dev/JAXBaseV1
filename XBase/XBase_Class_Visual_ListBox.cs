@@ -37,7 +37,7 @@ namespace JAXBase.XBase
 
 
         // Used for sorting list
-        private BindingSource bindingSource = new();
+        private Avalonia.Data.Binding bindingSource = new();
 
         private string searchBuffer = "";
         private DateTime lastKeyTime = DateTime.MinValue;
@@ -353,6 +353,9 @@ namespace JAXBase.XBase
                         case "sorted":
                             if (objtk.Element.Type.Equals("L"))
                             {
+                                // TODO - Avalonia does not have a sort property for ListBox.
+                                //        You need to implement sorting logic manually, by sorting
+                                //        the underlying collection that the ListBox is bound to.
                                 if (objtk.AsBool())
                                 {
                                     // 0 - no sort
@@ -365,10 +368,10 @@ namespace JAXBase.XBase
                                     // Sort the list via binding source (wild!)
                                     string sortString = sortType == 0 ? string.Empty : sortType < 3 ? "DisplayText " : "SortKey ";
                                     sortString += sortType == 0 ? string.Empty : JAXLib.InList(sortType, 1, 3) ? "ASC" : "DES";
-                                    bindingSource.Sort = sortString;
+                                    //bindingSource.Sort = sortString;
                                 }
-                                else
-                                    bindingSource.Sort = "";    // Turn off sort
+                                //else
+                                    //bindingSource.Sort = "";    // Turn off sort
                             }
                             else
                                 result = 11;
@@ -539,7 +542,8 @@ namespace JAXBase.XBase
                         break;
 
                     case "sorted":
-                        returnToken.Element.Value = string.IsNullOrWhiteSpace(bindingSource.Sort) == false;
+                        // TODO - Implement sorting logic for Avalonia ListBox
+                        returnToken.Element.Value = false;
                         break;
 
                     case "topindex":

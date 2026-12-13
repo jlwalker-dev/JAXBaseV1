@@ -16,7 +16,6 @@ using JAXBase.Utilities;
 using JAXBase.XBase;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Windows.Media.Imaging;
 
 namespace JAXBase.Compiler
 {
@@ -28,6 +27,7 @@ namespace JAXBase.Compiler
 
         public readonly Dictionary<string, string> RevCommandParts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);  // Holds the reverse of the command parts for parsing
 
+        private bool firstErr = false;
         private int lineNo = 0;
         public ILanguagePack? lang = null;
 
@@ -284,7 +284,7 @@ namespace JAXBase.Compiler
                 "rollback" => string.Empty,
                 "run" => Generic_Parser(cmdRest, "XX9", ["/N", "/M"]),
                 "save" => Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
-                "scan" => Struct_Parser(cmdRest, "SC", "SC0,FF0,WH0", ["nooptimize"]),
+                "scan" => Struct_Parser(cmdRest, "SC", "SC0,FR0,WH0", ["nooptimize"]),
                 "scatter" => Generic_Parser(cmdRest, "FV3,TO6", ["memo", "blank", "default"]),
                 "seek" => Generic_Parser(cmdRest, "XX*,OR0,IN0,SS0", ["ascending|descending"]),
                 "select" => JAXBase_Compiler_S.Select(this, cmdRest),
@@ -376,7 +376,7 @@ namespace JAXBase.Compiler
                         ln = blockLine;
 
                     // Have we run into a TEXT command?
-                    if (ln.Length>3 && (ln[..4].Equals(textCmd, StringComparison.OrdinalIgnoreCase) && ln.Length == 4) || (ln.Length > 4 && ln[..5].Equals("text ", StringComparison.OrdinalIgnoreCase)))
+                    if (ln.Length > 3 && (ln[..4].Equals(textCmd, StringComparison.OrdinalIgnoreCase) && ln.Length == 4) || (ln.Length > 4 && ln[..5].Equals("text ", StringComparison.OrdinalIgnoreCase)))
                     {
                         cmpLine = new(ln + Environment.NewLine);
 
@@ -480,7 +480,7 @@ namespace JAXBase.Compiler
             int iCmd = -1;
             string b64 = string.Empty;
             string cmdRest = string.Empty;
-            string cmdHold = cmdLine;
+            Program.CurrentApp.InCompileCommand = cmdLine;
 
             if (string.IsNullOrWhiteSpace(cmdLine) == false)
             {
@@ -586,7 +586,7 @@ namespace JAXBase.Compiler
                     {
                         // assuming that it's an expression that needs to
                         // begin with an equals sign.  Will fail if not.
-                        result = CompileLine("=" + cmdHold, inCompile);
+                        result = CompileLine("=" + Program.CurrentApp.InCompileCommand, inCompile);
                         iCmd = 1000;
                     }
                 }
@@ -614,7 +614,68 @@ namespace JAXBase.Compiler
             }
 
             // Command is in format <command begin byte><2 digit Base36>[<parameter1 string><parameter end byte>[<parameter2 string>...]<command end byte>
+            Program.CurrentApp.InCompileCommand = "";
             return result;
+        }
+
+
+        private void WriteCompileError(string exMessage)
+        {
+            // Write to ERR fle - HoldMe
+            if (Program.CurrentApp.InCompile)
+            {
+                if (Program.CurrentApp.InCompileFileName.Length > 0)
+                {
+                    string FQFN = Program.CurrentApp.InCompileProject.Length > 0 ? Program.CurrentApp.InCompileProject : Program.CurrentApp.InCompileFileName;
+                    FQFN += ".err";
+
+                    int errCode = 0;
+                    string errMsg = "";
+                    string errExtra = "";
+
+                    string errProc = Program.CurrentApp.InCompileFileName;
+                    errProc = JAXLib.JustFullPath(errProc) + JAXLib.JustStem(errProc) + ".err";
+
+                    if (exMessage.Contains("|"))
+                    {
+                        string[] parts = exMessage.Split('|');
+
+                        if (parts.Length >= 2)
+                        {
+                            int.TryParse(parts[0], out errCode);
+                            errMsg = JAXError.JAXErrMsg(errCode, errMsg.Length > 1 ? errMsg : string.Empty);
+                            errExtra = parts.Length > 2 ? parts[2] : string.Empty;
+                        }
+                    }
+
+                    if (errCode > 0)
+                    {
+                        string fileProc = JAXLib.JustStem(Program.CurrentApp.InCompileFileName) + Program.CurrentApp.InCompileClass + "." + Program.CurrentApp.InCompileProc;
+                        fileProc = Regex.Replace(fileProc, @"\.+$", "");
+
+                        if (fileProc.Equals(Program.CurrentApp.InCompileFileProc, StringComparison.OrdinalIgnoreCase) == false)
+                        {
+                            Program.CurrentApp.InCompileFileProc = fileProc;
+
+                            if (firstErr == false)
+                            {
+                                firstErr = true;
+                                JAXLib.StrToFile(fileProc, FQFN, 2);
+                            }
+                            else
+                                JAXLib.StrToFile(fileProc, FQFN, 3);
+
+                            JAXLib.StrToFile("---------------------------------------------------------------", FQFN, 3);
+                            JAXLib.StrToFile("", FQFN, 3);
+                        }
+
+
+                        JAXLib.StrToFile(Program.CurrentApp.InCompileCommand, FQFN, 3);
+                        JAXLib.StrToFile("Error " + errCode.ToString() + " at line " + lineNo.ToString() + " - " + errMsg, FQFN, 3);
+                        JAXLib.StrToFile("", FQFN, 3);
+                    }
+                }
+            }
         }
 
 
@@ -671,6 +732,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
@@ -860,6 +922,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
@@ -935,6 +998,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
@@ -1010,6 +1074,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
@@ -1492,6 +1557,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
@@ -1596,6 +1662,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
@@ -2557,6 +2624,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
+                WriteCompileError(ex.Message);
                 AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 

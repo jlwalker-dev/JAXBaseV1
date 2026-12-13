@@ -25,8 +25,6 @@ namespace JAXBase.Compiler
             {
                 if (string.IsNullOrWhiteSpace(cmdRest) == false)
                 {
-                    //jbc.GetNextToken(cmdRest, string.Empty, out string token);
-
                     cmdRest = jbc.GetNextToken(cmdRest, string.Empty, out string token);
                     string clearCmd = token.ToLower();
 

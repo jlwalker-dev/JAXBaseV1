@@ -744,12 +744,12 @@ namespace JAXBase.Executor
          * DOEVENTS
          * 
          */
-        public static string DoEvents(string cmdLine)
+        public static async Task<string> DoEvents(string cmdLine)
         {
             AppErrorHandling.ClearErrors();
             try
             {
-                Application.DoEvents();
+                await Task.Yield();
             }
             catch (Exception ex)
             {

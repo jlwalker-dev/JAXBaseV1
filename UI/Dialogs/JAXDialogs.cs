@@ -1,147 +1,123 @@
-﻿namespace JAXBase.UI.Dialogs
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace JAXBase.UI.Dialogs
 {
     public class JAXDialogs
     {
-        public int AssertDialog(string AssertMsg)
+        public async Task<int> AssertDialog(string assertMsg)
         {
-            DialogResult res = DialogResult.OK;
-            int buttonWidth = 100;
+            var dialog = new CustomMessageBox(
+                boxType: 0,
+                width: 525,
+                height: 350,
+                text: assertMsg,
+                caption: "Assert Triggered",
+                buttonWidth: 100,
+                buttonCaptions: new[] { "Debug", "Cancel", "Ignore", "Ignore All" });
 
-            using (var dialog = new CustomMessageBox(0, 525, 350, AssertMsg, "Assert Triggered", buttonWidth, ["Debug", "Cancel", "Ignore", "Ignore All"], FormStartPosition.CenterScreen))
-            {
-                res = dialog.ShowDialog();
-            }
+            await dialog.ShowDialog(GetOwner()!);
 
-            return res switch
+            return dialog.Result switch
             {
-                DialogResult.Ignore => 2,
-                DialogResult.Cancel => 3,
-                DialogResult.Yes => 4,
-                DialogResult.No => 5,
-                _ => 1
+                2 => 2, // Ignore
+                3 => 3, // Cancel
+                4 => 4, // Yes
+                5 => 5, // No
+                _ => 1  // OK / Debug
             };
         }
 
-        public string InputBox(string text, string caption)
+        public async Task<string> InputBox(string text, string caption)
         {
-            string res = string.Empty;
-            int buttonWidth = 100;
+            var dialog = new CustomMessageBox(
+                boxType: 1,
+                width: 525,
+                height: 350,
+                text: text,
+                caption: caption.Length > 0 ? caption : "Input Requested",
+                buttonWidth: 100,
+                buttonCaptions: new[] { "OK", "Cancel" });
 
-            using (var dialog = new CustomMessageBox(1, 525, 350, text, caption.Length > 0 ? caption : "Input Requested", buttonWidth, ["Debug", "Cancel", "Ignore", "Ignore All"], FormStartPosition.CenterScreen))
-            {
-                if (dialog.ShowDialog() == DialogResult.OK)
-                {
-                    res = dialog.UserInputText.TrimEnd();
-                }
-            }
+            await dialog.ShowDialog(GetOwner()!);
 
-            return res;
+            return dialog.Result == 1 ? dialog.UserInputText.TrimEnd() : string.Empty;
         }
 
-
-        partial class CustomMessageBox : Form
+        private static Window? GetOwner()
         {
-            int BoxType = 0;
-            Label Message1 = new();
-            TextBox Text1 = new() { Visible = false };
-            Button Btn1 = new() { Visible = false };
-            Button Btn2 = new() { Visible = false };
-            Button Btn3 = new() { Visible = false };
-            Button Btn4 = new() { Visible = false };
-            Button Btn5 = new() { Visible = false };
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                return desktop.MainWindow;
+            return null;
+        }
 
-            /*
-             * 
-             * Type
-             *    0 Dialog
-             *    1 Input Box
-             * 
-             */
-            public CustomMessageBox(int type, int wdth, int hgt, string text, string caption, int buttonWidth, string[] buttonCaptions, FormStartPosition fspos)
+        private class CustomMessageBox : Window
+        {
+            private readonly int _boxType;
+            private readonly TextBlock _message;
+            private readonly TextBox _textBox;
+            public int Result { get; private set; } = 0;
+            public string UserInputText => _textBox.Text ?? string.Empty;
+
+            public CustomMessageBox(int boxType, int width, int height, string text, string caption,
+                                     int buttonWidth, string[] buttonCaptions)
             {
-                StartPosition = fspos;
-                Width = wdth;
-                Height = hgt;
-                Text = caption;
-                BoxType = type;
+                _boxType = boxType;
+                Title = caption;
+                Width = width;
+                Height = height;
+                CanResize = false;
+                WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                ShowInTaskbar = false;
 
-                int buttonCount = buttonCaptions.Length;
-
-                if (type == 0)
+                _message = new TextBlock
                 {
-                    Message1 = new() { Left = 25, Top = 25, MaximumSize = new(wdth - 50, hgt - 100), AutoSize = true, Text = text, Visible = true };
-                }
-                else
+                    Text = text,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(25, 25, 25, 10)
+                };
+
+                _textBox = new TextBox
                 {
-                    Message1 = new() { Left = 25, Top = 25, MaximumSize = new(wdth - 50, hgt - 175), AutoSize = true, Text = text, Visible = true };
-                    Text1 = new() { Left = 25, Height = Message1.Height, Top = 100, Width = wdth - 50, Visible = true };
+                    IsVisible = boxType == 1,
+                    Height = 32,
+                    Margin = new Thickness(25, 0, 25, 15)
+                };
+
+                var buttonPanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Spacing = 15,
+                    Margin = new Thickness(0, 0, 0, 20)
+                };
+
+                for (int i = 0; i < buttonCaptions.Length && i < 5; i++)
+                {
+                    int resultValue = i + 1;
+                    var btn = new Button
+                    {
+                        Content = buttonCaptions[i],
+                        Width = buttonWidth,
+                        IsVisible = true
+                    };
+                    btn.Click += (_, _) =>
+                    {
+                        Result = resultValue;
+                        Close();
+                    };
+                    buttonPanel.Children.Add(btn);
                 }
 
-                Btn1 = new() { Width = buttonWidth, Top = hgt - 75, Text = buttonCount > 0 ? buttonCaptions[0] : "OK", Visible = true };
-                Btn2 = new() { Width = buttonWidth, Top = hgt - 75, Text = buttonCount > 1 ? buttonCaptions[1] : "2", Visible = buttonCount > 1 };
-                Btn3 = new() { Width = buttonWidth, Top = hgt - 75, Text = buttonCount > 2 ? buttonCaptions[2] : "3", Visible = buttonCount > 2 };
-                Btn4 = new() { Width = buttonWidth, Top = hgt - 75, Text = buttonCount > 3 ? buttonCaptions[3] : "4", Visible = buttonCount > 3 };
-                Btn5 = new() { Width = buttonWidth, Top = hgt - 75, Text = buttonCount > 4 ? buttonCaptions[4] : "5", Visible = buttonCount > 4 };
+                var mainPanel = new StackPanel
+                {
+                    Children = { _message, _textBox, buttonPanel }
+                };
 
-                int BtnSpace = Width - 25 - (buttonWidth + 25) * buttonCount;
-
-                Btn1.Left = BtnSpace / (1 * buttonCount) + 25;
-                Btn2.Left = buttonCount > 1 ? Btn1.Left + buttonWidth + 25 : wdth - 5;
-                Btn3.Left = buttonCount > 2 ? Btn2.Left + buttonWidth + 25 : wdth - 5;
-                Btn4.Left = buttonCount > 3 ? Btn3.Left + buttonWidth + 25 : wdth - 5;
-                Btn5.Left = buttonCount > 4 ? Btn4.Left + buttonWidth + 25 : wdth - 5;
-            }
-
-            public string UserInputText
-            {
-                get { return Text1.Text; }
-            }
-
-            private void Btn1_Click(object sender, EventArgs e)
-            {
-                DialogResult = DialogResult.OK;
-                Close();
-            }
-
-            private void Btn2_Click(object sender, EventArgs e)
-            {
-                DialogResult = DialogResult.Ignore;
-                Close();
-            }
-
-            private void Btn3_Click(object sender, EventArgs e)
-            {
-                DialogResult = DialogResult.Cancel;
-                Close();
-            }
-
-            private void Btn4_Click(object sender, EventArgs e)
-            {
-                DialogResult = DialogResult.Yes;
-                Close();
-            }
-
-            private void Btn5_Click(object sender, EventArgs e)
-            {
-                DialogResult = DialogResult.No;
-                Close();
-            }
-
-            private void CustomMessageBox_Load(object sender, EventArgs e)
-            {
-                Name = "JAXDialog";
-                Size = new() { Height = 250, Width = 525 };
-                Dock = DockStyle.None;
-            }
-
-            private void CustomMesssagebox_Resize(object sender, EventArgs e)
-            {
-                // Resize the Message box correctly
-                //string msg = Message1.Text.TrimEnd();
-                //Message1.Text = msg;
-                Message1.AutoSize = false;
-                Message1.MaximumSize = new(Width - 50, Height - BoxType == 0 ? 100 : 175);
-                //Message1.Text = msg + " ";
+                Content = mainPanel;
             }
         }
     }

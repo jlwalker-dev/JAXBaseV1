@@ -334,7 +334,6 @@ namespace JAXBase.Executor
                 {
                     Program.CurrentApp.utl.Conv64(f, 3, out string pos);
                     result = "X" + pos;
-                    AppLoop.PopLoopStack(); // drop the if loop from the stack
                 }
             }
             catch (Exception ex)

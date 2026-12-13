@@ -49,11 +49,11 @@ namespace JAXBase.Math
                     if ("DT".Contains(stype1))
                     {
                         if (DateTime.TryParse(string1, out DateTime dtm) == false) dtm = DateTime.Now;
-                        dtm = JAXLib.GetDate(dtm, stype1.Equals("D"));
+                        dtm = await JAXLib.GetDateDialog.GetDate(dtm, stype1.Equals("D"));
                         tAnswer.Element.Value = stype1.Equals("D") ? DateOnly.FromDateTime(dtm) : dtm;
                     }
                     else if (string.IsNullOrWhiteSpace(stype1))
-                        tAnswer.Element.Value = JAXLib.GetDate(DateTime.Now, false);
+                        tAnswer.Element.Value = await JAXLib.GetDateDialog.GetDate(DateTime.Now, false);
                     else
                         AppErrorHandling.SetError(11, _rpn[..1], System.Reflection.MethodBase.GetCurrentMethod()!.Name);
 

@@ -17,7 +17,10 @@ namespace JAXBase.Core
                 if (errMsg.Length > 1)
                 {
                     if (int.TryParse(errMsg[0], out errCode))
-                        SetError(errCode, $"{errCode}|{errMsg[1].Trim()}", System.Reflection.MethodBase.GetCurrentMethod()!.Name);
+                        SetError(errCode, $"{errCode}|{errMsg[1].Trim()}", "HandleException");
+
+                    if (Program.CurrentApp.InCompile)
+                        AppIO.DebugLog($"Compile Error: {errMsg[1].Trim()} in {curMethod}", false);
                 }
             }
 

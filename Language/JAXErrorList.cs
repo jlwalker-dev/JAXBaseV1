@@ -16,7 +16,7 @@ namespace JAXBase.Language
 {
     public static class JAXError
     {
-        public static string JAXErrMsg(int errNo, string arg)
+        public static string JAXErrMsg(int errNo, string arg = "")
         {
             string template;
 
@@ -25,17 +25,7 @@ namespace JAXBase.Language
 
             // Simple placeholder replacement
             // Supports {*}, {0}, {!} etc. by replacing with the provided arg
-            if (string.IsNullOrEmpty(arg))
-            {
-                return template;
-            }
-
-            string result = template
-                .Replace("{*}", $"'{arg.ToUpper()}'")
-                .Replace("{0}", arg)
-                .Replace("{!}", arg.ToUpper());
-
-            return result;
+            return template.Replace("{*}", $"'{arg.ToUpper()}'").Replace("{0}", arg).Replace("{!}", arg.ToUpper());
         }
     }
 }
