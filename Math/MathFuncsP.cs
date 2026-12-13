@@ -229,10 +229,10 @@ namespace JAXBase.Math
                         string fileName = string2.Trim();
                         string fileExtensions = string3.Trim();
 
-                        tAnswer.Element.Value = JAXLib.PutFile(customText, fileName, fileExtensions);
+                        tAnswer.Element.Value = await JAXLib.PutFileDialog.PutFile(customText, fileName, fileExtensions);
                     }
                     else if (string.IsNullOrWhiteSpace(stype1))
-                        tAnswer.Element.Value = JAXLib.PutFile(string.Empty,string.Empty,string.Empty);
+                        tAnswer.Element.Value = await JAXLib.PutFileDialog.PutFile(string.Empty, string.Empty, string.Empty);
                     else
                         AppErrorHandling.SetError(11, _rpn[..1], System.Reflection.MethodBase.GetCurrentMethod()!.Name);
                     break;

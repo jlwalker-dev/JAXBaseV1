@@ -205,7 +205,7 @@ namespace JAXBase.Executor
                 string PrgCode = Program.CurrentApp.PRGCache.Count > 0 ? Program.CurrentApp.PRGCache[Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].PRGCacheIdx] : string.Empty;
 
                 // What loop are we currently in?
-                string loopType = AppLoop.PopLoopStack();
+                string loopType = AppLoop.GetLoopStack();
                 string loop = string.Empty;
 
                 switch (loopType[0])

@@ -1274,7 +1274,7 @@ namespace JAXBase.Language.es
             [39] = "{0} {1}  {2} (Name: {3})",
             [40] = "{0} {1}  {2}",
             [41] = "{0,-30} {1,-4}  {2,2}  {3,2}",
-            [42] = "Versión de JAXBase",
+            [42] = "Versión de JAXBase {0}",
             [43] = "",
             [44] = "",
             [45] = "",

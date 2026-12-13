@@ -896,7 +896,7 @@ namespace JAXBase.XBase
             if (baseclass.Equals("empty"))
                 return 1738;
             else
-                if (thisObject is not null && thisObject.Methods.Count == 0)
+                if (thisObject is null || thisObject.Methods.Count == 0)
                     return 0;
 
             try

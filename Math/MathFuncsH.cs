@@ -303,7 +303,7 @@ namespace JAXBase.Math
                     break;
 
                 case "`INSMODE":
-                    tAnswer.Element.Value = Control.IsKeyLocked(Keys.Insert);
+                    tAnswer.Element.Value = false;  // TODO - need to add cross plaform support for this function
                     break;
 
                 case "`INT":

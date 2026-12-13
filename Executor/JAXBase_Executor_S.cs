@@ -52,7 +52,10 @@ namespace JAXBase.Executor
                 LoopClass loop;
                 bool firstTime = false;
 
-                if (AppLoop.GetLoopStack().Equals(eCodes.SUBCMD))
+                string thisLoop = eCodes.SUBCMD.Length > 0 ? eCodes.SUBCMD : throw new Exception("9999|Missing FOR ID");
+                string look4 = Program.CurrentApp.MiscInfo["endscancmd"] + thisLoop;
+
+                if (AppLoop.GetLoopStack().Equals(thisLoop))
                 {
                     // Already in this loop, so grab the loop info
                     loop = Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ScanLoops[eCodes.SUBCMD];
@@ -62,6 +65,7 @@ namespace JAXBase.Executor
                 else
                 {
                     // First time through, so set the loop stack
+                    // and goto the top of the table
                     firstTime = true;
                     AppLoop.PushLoop(eCodes.SUBCMD);
                     loop = new()
@@ -75,9 +79,9 @@ namespace JAXBase.Executor
                     // Set up the scope of the loop
                     await loop.Scope.Setup(eCodes.Scope, Program.CurrentApp.CurrentDS.CurrentWA, true);
 
-
-
+                    // Add the scan loop to the stacks
                     Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].ScanLoops.Add(eCodes.SUBCMD, loop);
+
                     await Program.CurrentApp.CurrentDS.CurrentWA.DBFGotoRecord("top");
                 }
 
@@ -106,21 +110,16 @@ namespace JAXBase.Executor
                 {
                     if (ForOK)
                     {
-                        if (Program.CurrentApp.CurrentDS.CurrentWA.DbfInfo.DBFEOF == false && Program.CurrentApp.CurrentDS.CurrentWA.DbfInfo.RecCount > 0)
+                        if (firstTime == false)
                         {
-
-                            if (firstTime == false)
-                            {
-                                await Program.CurrentApp.CurrentDS.CurrentWA.DBFSkipRecord(1);
-
-                                // Did we go past the end of file?
-                                EOF = Program.CurrentApp.CurrentDS.CurrentWA.DbfInfo.DBFEOF;
-                            }
+                            // If not the first time though, we skip to the next record
+                            loop.RecordCounter++;
+                            await Program.CurrentApp.CurrentDS.CurrentWA.DBFSkipRecord(1);
                         }
                     }
                 }
 
-                if (WhileOK && ForOK && EOF && loop.Scope!.IsDone() == false)
+                if (WhileOK && ForOK && Program.CurrentApp.CurrentDS.CurrentWA.DbfInfo.DBFEOF == false && loop.Scope!.IsDone() == false)
                 {
                     // We're good to go to the next record
                 }
@@ -129,9 +128,9 @@ namespace JAXBase.Executor
                     // Done with SCAN.  Find the ENDSCAN and instruct
                     // JAXBase to proceed to next command
                     string PrgCode = Program.CurrentApp.PRGCache.Count > 0 ? Program.CurrentApp.PRGCache[Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].PRGCacheIdx] : string.Empty;
-                    string endscan = AppClass.cmdByte + Program.CurrentApp.MiscInfo["endscancmd"] + eCodes.SUBCMD + AppClass.cmdEnd;
+                    string endscan = AppClass.cmdByte + look4 + AppClass.cmdEnd;
                     int pos = PrgCode.IndexOf(endscan);
-                    pos = PrgCode.IndexOf(AppClass.cmdEnd, pos);
+                    pos = PrgCode.IndexOf(AppClass.cmdEnd, pos);    // Find the end of the endscan command
 
                     if (pos < 0)
                         throw new Exception("Mismatched SCAN/ENDSCAN");
@@ -139,6 +138,7 @@ namespace JAXBase.Executor
                     {
                         Program.CurrentApp.utl.Conv64(++pos, 3, out result);
                         result = "Y" + result;
+                        AppLoop.PopLoopStack();
                     }
                 }
             }

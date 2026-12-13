@@ -88,6 +88,10 @@ namespace JAXBase.Core
                 app.utl.Conv64(ibyte, 2, out b64);
                 app.MiscInfo.Add("endproccmd", b64);
 
+                ibyte = app.CmdList.IndexOf("scan");
+                app.utl.Conv64(ibyte, 2, out b64);
+                app.MiscInfo.Add("scancmd", b64);
+
                 ibyte = app.CmdList.IndexOf("endscan");
                 app.utl.Conv64(ibyte, 2, out b64);
                 app.MiscInfo.Add("endscancmd", b64);

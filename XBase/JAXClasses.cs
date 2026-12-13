@@ -1060,51 +1060,51 @@ namespace JAXBase.XBase
         }
     }
 
-    class F1Swallower : IMessageFilter
-    {
-        AppClass App;
-        public F1Swallower(AppClass app)
-        {
-            App = app;
-        }
-        public bool PreFilterMessage(ref Message m)
-        {
-            // ONLY look at real keyboard messages — ignore mouse, paint, timers, etc.
-            if (m.Msg != 0x100 && m.Msg != 0x101 &&   // WM_KEYDOWN & WM_KEYUP
-                m.Msg != 0x104 && m.Msg != 0x105)     // WM_SYSKEYDOWN & WM_SYSKEYUP
-                return false;
+    //class F1Swallower : IMessageFilter
+    //{
+    //    AppClass App;
+    //    public F1Swallower(AppClass app)
+    //    {
+    //        App = app;
+    //    }
+    //    public bool PreFilterMessage(ref Message m)
+    //    {
+    //        // ONLY look at real keyboard messages — ignore mouse, paint, timers, etc.
+    //        if (m.Msg != 0x100 && m.Msg != 0x101 &&   // WM_KEYDOWN & WM_KEYUP
+    //            m.Msg != 0x104 && m.Msg != 0x105)     // WM_SYSKEYDOWN & WM_SYSKEYUP
+    //            return false;
 
-            Keys key = (Keys)(int)m.WParam;
+    //        Keys key = (Keys)(int)m.WParam;
 
-            // Optional: also filter by currently focused control if you want
-            // if (Control.FromHandle(m.HWnd) is not TextBox) return false;
-            bool isDown = (m.Msg == 0x100 || m.Msg == 0x104);
+    //        // Optional: also filter by currently focused control if you want
+    //        // if (Control.FromHandle(m.HWnd) is not TextBox) return false;
+    //        bool isDown = (m.Msg == 0x100 || m.Msg == 0x104);
 
-            bool alt = (System.Windows.Forms.Control.ModifierKeys & Keys.Alt) == Keys.Alt;
-            bool shift = (System.Windows.Forms.Control.ModifierKeys & Keys.Shift) == Keys.Shift;
-            bool control = (System.Windows.Forms.Control.ModifierKeys & Keys.Control) == Keys.Control;
+    //        bool alt = (System.Windows.Forms.Control.ModifierKeys & Keys.Alt) == Keys.Alt;
+    //        bool shift = (System.Windows.Forms.Control.ModifierKeys & Keys.Shift) == Keys.Shift;
+    //        bool control = (System.Windows.Forms.Control.ModifierKeys & Keys.Control) == Keys.Control;
 
-            string onKey = alt ? "A" : string.Empty;
-            onKey += control ? "C" : string.Empty;
-            onKey += shift ? "S" : string.Empty;
-            onKey += onKey.Length > 0 ? "+" : string.Empty;
-            onKey += $"{key.ToString()}";
+    //        string onKey = alt ? "A" : string.Empty;
+    //        onKey += control ? "C" : string.Empty;
+    //        onKey += shift ? "S" : string.Empty;
+    //        onKey += onKey.Length > 0 ? "+" : string.Empty;
+    //        onKey += $"{key.ToString()}";
 
-            if (App.OnKeyLabel.ContainsKey(onKey))
-            {
-                if (isDown == false)
-                {
-                    Console.WriteLine($"{key.ToString()}");
+    //        if (App.OnKeyLabel.ContainsKey(onKey))
+    //        {
+    //            if (isDown == false)
+    //            {
+    //                Console.WriteLine($"{key.ToString()}");
 
-                    // run your JAX code exactly once per press
-                    //
-                }
-                return true;   // swallow both down and up so no help window
-            }
+    //                // run your JAX code exactly once per press
+    //                //
+    //            }
+    //            return true;   // swallow both down and up so no help window
+    //        }
 
-            return false;   // let all other keys through
-        }
-    }
+    //        return false;   // let all other keys through
+    //    }
+    //}
 
 
     // NOSTR Supporting classes

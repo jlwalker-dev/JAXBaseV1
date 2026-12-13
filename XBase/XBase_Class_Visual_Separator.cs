@@ -23,7 +23,7 @@ namespace JAXBase.XBase
         public XBase_Class_Visual_Separator(JAXObjectWrapper jow, string name) : base(jow, name)
         {
             SetVisualObject(new Avalonia.Controls.Separator(), "Separator", "separtor", true, UserObject.urw);
-            me.nvObject= new ToolStripSeparator();
+            me.nvObject= new Avalonia.Controls.Separator();
         }
 
         public override async Task<bool> PostInit(JAXObjectWrapper? callBack, List<ParameterClass> parameterList)

@@ -910,23 +910,23 @@ namespace JAXBase.Utilities
             return result;
         }
 
-        public Bitmap StringToBMP(string inputString64)
+        public Avalonia.Media.Imaging.Bitmap StringToBMP(string inputString64)
         {
             //byte[] imageBytes = Encoding.Unicode.GetBytes(inputString64);
             byte[] imageBytes = Convert.FromBase64String(inputString64);
             using (MemoryStream ms = new MemoryStream(imageBytes))
             {
-                return new Bitmap(ms);
+                return new Avalonia.Media.Imaging.Bitmap(ms);
             }
         }
 
-        public Icon StringToIcon(string inputString64)
+        public Avalonia.Controls.WindowIcon StringToIcon(string inputString64)
         {
             //byte[] imageBytes = Encoding.Unicode.GetBytes(inputString64);
             byte[] imageBytes = Convert.FromBase64String(inputString64);
             using (MemoryStream ms = new MemoryStream(imageBytes))
             {
-                return new Icon(ms);
+                return new Avalonia.Controls.WindowIcon(ms);
             }
         }
 

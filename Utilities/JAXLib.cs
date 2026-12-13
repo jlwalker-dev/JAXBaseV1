@@ -1,10 +1,16 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using JAXBase.Core;
 using JAXBase.UI.Dialogs;
 using Microsoft.VisualBasic;
 using System.Globalization;
 using System.Text.RegularExpressions;
-
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 namespace JAXBase.Utilities
 {
     public class JAXLib
@@ -1193,155 +1199,223 @@ namespace JAXBase.Utilities
             return sResult;
         }
 
-        /*
-         * Third time's a charm with Grok.  Just have to keep asking.
-         */
+        ///*
+        // * Third time's a charm with Grok.  Just have to keep asking.
+        // */
         public static class InputBox
         {
+            public static Task<string> Show(string prompt)
+                => Show(prompt, "", "", 0, "", "");
+
+            public static Task<string> Show(string prompt, string title)
+                => Show(prompt, title, "", 0, "", "");
+
+            public static Task<string> Show(string prompt, string title, string defaultValue)
+                => Show(prompt, title, defaultValue, 0, "", "");
+
+            public static Task<string> Show(string prompt, string title, string defaultValue, int timeout)
+                => Show(prompt, title, defaultValue, timeout, "", "");
+
+            public static Task<string> Show(string prompt, string title, string defaultValue, int timeout, string timeoutValue)
+                => Show(prompt, title, defaultValue, timeout, timeoutValue, "");
+
             /// <summary>
-            /// Shows a modal input box that emulates Visual FoxPro's INPUTBOX() exactly
+            /// Shows a modal input box.
             /// </summary>
             /// <param name="prompt">Message displayed to the user</param>
-            /// <param name="title">Dialog title (if empty, uses Application.ProductName)</param>
-            /// <param name="defaultValue">Default text, or "*" to show password input (no echo)</param>
+            /// <param name="title">Dialog title (if empty, uses application name)</param>
+            /// <param name="defaultValue">Default text, or "*" to show password input</param>
             /// <param name="timeout">Timeout in milliseconds (0 = no timeout)</param>
             /// <param name="timeoutValue">Value returned on timeout</param>
             /// <param name="cancelValue">Value returned on Cancel/close</param>
             /// <returns>User input, timeoutValue or cancelValue</returns>
-            public static string Show(string prompt, string title, string defaultValue, int timeout, string timeoutValue, string cancelValue)
+            public static async Task<string> Show(
+                string prompt,
+                string title,
+                string defaultValue,
+                int timeout,
+                string timeoutValue,
+                string cancelValue)
             {
-                string result = cancelValue; // Default = cancel value (VFP returns "" on cancel unless overridden)
-
-                var form = new Form();
-                var label = new Label();
-                var textBox = new TextBox();
-                var btnOk = new Button();
-                var btnCancel = new Button();
-
-                try
+                if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
                 {
-                    // Form setup - clean and VFP-like
-                    form.Text = string.IsNullOrEmpty(title) ? Application.ProductName : title;
-                    form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                    form.MaximizeBox = false;
-                    form.MinimizeBox = false;
-                    form.StartPosition = FormStartPosition.CenterScreen;
-                    form.AcceptButton = btnOk;
-                    form.CancelButton = btnCancel;
-                    form.TopMost = true;
-                    form.Width = 420;
-                    form.Height = 160;
-                    form.Font = SystemFonts.MessageBoxFont;
-                    form.Padding = new Padding(10);
-
-                    // Prompt
-                    label.Text = prompt ?? "";
-                    label.AutoSize = false;
-                    label.Dock = DockStyle.Top;
-                    label.Height = 50;
-                    label.TextAlign = ContentAlignment.MiddleLeft;
-                    form.Controls.Add(label);
-
-                    // TextBox - with VFP password star support
-                    textBox.Dock = DockStyle.Top;
-                    textBox.Height = 28;
-                    textBox.Margin = new Padding(0, 5, 0, 10);
-
-                    if (defaultValue == "*")
-                    {
-                        textBox.PasswordChar = '*';  // Mask input like VFP
-                        textBox.Text = "";           // No default text in password mode
-                        textBox.UseSystemPasswordChar = false; // Ensures '*' is used, not bullet
-                    }
-                    else
-                    {
-                        textBox.Text = defaultValue ?? "";
-                    }
-
-                    textBox.SelectAll();
-                    form.Controls.Add(textBox);
-
-                    // Buttons panel
-                    var panel = new FlowLayoutPanel
-                    {
-                        FlowDirection = FlowDirection.RightToLeft,
-                        Dock = DockStyle.Bottom,
-                        Height = 45,
-                        Padding = new Padding(0, 5, 10, 10)
-                    };
-
-                    btnCancel.Text = "&Cancel";
-                    btnCancel.DialogResult = DialogResult.Cancel;
-                    btnCancel.Width = 90;
-
-                    btnOk.Text = "&OK";
-                    btnOk.DialogResult = DialogResult.OK;
-                    btnOk.Width = 90;
-
-                    panel.Controls.Add(btnCancel);
-                    panel.Controls.Add(btnOk);
-                    form.Controls.Add(panel);
-
-                    // Button actions
-                    btnOk.Click += (s, e) =>
-                    {
-                        result = textBox.Text;
-                        form.Close();
-                    };
-
-                    btnCancel.Click += (s, e) =>
-                    {
-                        result = cancelValue;
-                        form.Close();
-                    };
-
-                    form.FormClosing += (s, e) => { result = cancelValue; }; // Esc or X button
-
-                    // Timeout handling
-                    System.Windows.Forms.Timer? timer = null;
-                    if (timeout > 0)
-                    {
-                        timer = new System.Windows.Forms.Timer { Interval = timeout };
-                        timer.Tick += (s, e) =>
-                        {
-                            timer.Stop();
-                            result = timeoutValue;
-                            if (!form.IsDisposed)
-                                form.Close();
-                        };
-                        timer.Start();
-
-                        form.FormClosed += (s, e) => timer?.Dispose();
-                    }
-
-                    // Focus the textbox when shown
-                    form.Shown += (s, e) => textBox.Focus();
-
-                    // Run on STA thread and wait
-                    var thread = new Thread(() =>
-                    {
-                        Application.Run(form);
-                    });
-
-                    thread.SetApartmentState(ApartmentState.STA);
-                    thread.Start();
-                    thread.Join();
-
-                    return result;
+                    return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(
+                        () => Show(prompt, title, defaultValue, timeout, timeoutValue, cancelValue));
                 }
-                finally
+
+                var dialog = new InputBoxWindow(prompt, title, defaultValue, timeout, timeoutValue, cancelValue);
+                Avalonia.Controls.Window? owner = GetMainWindow();
+
+                if (owner != null)
                 {
-                    form?.Dispose();
+                    await dialog.ShowDialog<object>(owner);
                 }
+                else
+                {
+                    var tcs = new TaskCompletionSource<object?>();
+                    dialog.Closed += (_, _) => tcs.TrySetResult(null);
+                    dialog.Show();
+                    await tcs.Task;
+                }
+
+                return dialog.Result;
             }
 
-            // Overloads for convenience (just like VFP)
-            public static string Show(string prompt) => Show(prompt, "", "", 0, "", "");
-            public static string Show(string prompt, string title) => Show(prompt, title, "", 0, "", "");
-            public static string Show(string prompt, string title, string defaultValue) => Show(prompt, title, defaultValue, 0, "", "");
-            public static string Show(string prompt, string title, string defaultValue, int timeout) => Show(prompt, title, defaultValue, timeout, "", "");
-            public static string Show(string prompt, string title, string defaultValue, int timeout, string timeoutvalue) => Show(prompt, title, defaultValue, timeout, timeoutvalue, "");
+            private static Avalonia.Controls.Window? GetMainWindow()
+            {
+                if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+                    return desktop.MainWindow;
+                return null;
+            }
         }
+
+        internal sealed class InputBoxWindow : Avalonia.Controls.Window
+        {
+            public string Result { get; private set; }
+            private readonly Avalonia.Controls.TextBox _textBox;
+            private Avalonia.Threading.DispatcherTimer? _timer;
+            private readonly string _cancelValue;
+            private readonly string _timeoutValue;
+            private bool _resultSet;
+
+            public InputBoxWindow(
+                string prompt,
+                string title,
+                string defaultValue,
+                int timeout,
+                string timeoutValue,
+                string cancelValue)
+            {
+                _cancelValue = cancelValue ?? "";
+                _timeoutValue = timeoutValue ?? "";
+                Result = _cancelValue;
+
+                Title = string.IsNullOrEmpty(title)
+                    ? (Avalonia.Application.Current?.Name ?? "Application")
+                    : title;
+
+                CanResize = false;
+                Topmost = true;
+                Width = 420;
+                Height = 180;
+                WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterScreen;
+                Padding = new Avalonia.Thickness(10);
+
+                var root = new Avalonia.Controls.DockPanel();
+
+                var label = new Avalonia.Controls.TextBlock
+                {
+                    Text = prompt ?? "",
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Height = 50,
+                    Margin = new Avalonia.Thickness(0, 0, 0, 4)
+                };
+                Avalonia.Controls.DockPanel.SetDock(label, Avalonia.Controls.Dock.Top);
+                root.Children.Add(label);
+
+                _textBox = new Avalonia.Controls.TextBox
+                {
+                    Height = 28,
+                    Margin = new Avalonia.Thickness(0, 5, 0, 10)
+                };
+
+                if (defaultValue == "*")
+                {
+                    _textBox.PasswordChar = '*';
+                    _textBox.Text = "";
+                }
+                else
+                {
+                    _textBox.Text = defaultValue ?? "";
+                }
+
+                Avalonia.Controls.DockPanel.SetDock(_textBox, Avalonia.Controls.Dock.Top);
+                root.Children.Add(_textBox);
+
+                var buttonPanel = new Avalonia.Controls.StackPanel
+                {
+                    Orientation = Avalonia.Layout.Orientation.Horizontal,
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+                    Height = 45,
+                    Margin = new Avalonia.Thickness(0, 5, 10, 10),
+                    Spacing = 8
+                };
+                Avalonia.Controls.DockPanel.SetDock(buttonPanel, Avalonia.Controls.Dock.Bottom);
+
+                var btnOk = new Avalonia.Controls.Button
+                {
+                    Content = "&OK",
+                    Width = 90,
+                    IsDefault = true
+                };
+                btnOk.Click += (_, _) =>
+                {
+                    SetResult(_textBox.Text ?? "");
+                    Close(Result);
+                };
+
+                var btnCancel = new Avalonia.Controls.Button
+                {
+                    Content = "&Cancel",
+                    Width = 90,
+                    IsCancel = true
+                };
+                btnCancel.Click += (_, _) =>
+                {
+                    SetResult(_cancelValue);
+                    Close(Result);
+                };
+
+                buttonPanel.Children.Add(btnOk);
+                buttonPanel.Children.Add(btnCancel);
+                root.Children.Add(buttonPanel);
+
+                Content = root;
+
+                if (timeout > 0)
+                {
+                    _timer = new Avalonia.Threading.DispatcherTimer
+                    {
+                        Interval = TimeSpan.FromMilliseconds(timeout)
+                    };
+                    _timer.Tick += (_, _) =>
+                    {
+                        _timer.Stop();
+                        SetResult(_timeoutValue);
+                        if (IsVisible)
+                            Close(Result);
+                    };
+                    _timer.Start();
+                }
+
+                Opened += (_, _) =>
+                {
+                    _textBox.Focus();
+                    if (defaultValue != "*")
+                        _textBox.SelectAll();
+                };
+
+                Closing += (_, _) =>
+                {
+                    if (!_resultSet)
+                        SetResult(_cancelValue);
+                    _timer?.Stop();
+                };
+
+                Closed += (_, _) => _timer?.Stop();
+            }
+
+            private void SetResult(string value)
+            {
+                if (!_resultSet)
+                {
+                    Result = value;
+                    _resultSet = true;
+                }
+            }
+        }
+
 
         /*----------------------------------------------------------------------------*
          * Look for a file in the supplied path list array
@@ -1371,134 +1445,388 @@ namespace JAXBase.Utilities
          *      Retrieved 2025-12-08, License - CC BY-SA 4.0
          *
          */
+        //public class JAXMessageBox
+        //{
+        //    System.Threading.Timer _timeoutTimer;
+        //    string _caption;
+        //    DialogResult _result = DialogResult.None;
+
+        //    JAXMessageBox(string text, int boxType, string caption, int timeout)
+        //    {
+
+        //        MessageBoxButtons nButtons = (boxType % 16) switch
+        //        {
+        //            1 => MessageBoxButtons.OKCancel,
+        //            2 => MessageBoxButtons.AbortRetryIgnore,
+        //            3 => MessageBoxButtons.YesNoCancel,
+        //            4 => MessageBoxButtons.YesNo,
+        //            5 => MessageBoxButtons.RetryCancel,
+        //            _ => MessageBoxButtons.OK
+        //        };
+
+        //        MessageBoxIcon nIcon = ((boxType % 256) / 16) switch
+        //        {
+        //            2 => MessageBoxIcon.Question,
+        //            3 => MessageBoxIcon.Exclamation,
+        //            4 => MessageBoxIcon.Information,
+        //            _ => MessageBoxIcon.Stop
+        //        };
+
+        //        MessageBoxDefaultButton defaultButton = (boxType / 256) switch
+        //        {
+        //            1 => MessageBoxDefaultButton.Button2,
+        //            2 => MessageBoxDefaultButton.Button3,
+        //            _ => MessageBoxDefaultButton.Button1
+        //        };
+
+
+        //        _caption = caption;
+        //        _timeoutTimer = new System.Threading.Timer(OnTimerElapsed!, null, timeout, System.Threading.Timeout.Infinite);
+        //        using (_timeoutTimer)
+        //            _result = MessageBox.Show(text, caption, nButtons, nIcon, defaultButton);
+        //    }
+
+        //    public static DialogResult Show(string text, int boxType, string caption, int timeout)
+        //    {
+        //        return new JAXMessageBox(text, boxType, caption, timeout)._result;
+        //    }
+
+        //    void OnTimerElapsed(object state)
+        //    {
+        //        IntPtr mbWnd = FindWindow("#32770", _caption); // lpClassName is #32770 for MessageBox
+        //        if (mbWnd != IntPtr.Zero)
+        //            SendMessage(mbWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+        //        _timeoutTimer.Dispose();
+        //        _result = DialogResult.None;
+        //    }
+
+        //    const int WM_CLOSE = 0x0010;
+        //    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        //    static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+        //    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
+        //    static extern IntPtr SendMessage(IntPtr hWnd, UInt32 Msg, IntPtr wParam, IntPtr lParam);
+        //}
+
+
         public class JAXMessageBox
         {
-            System.Threading.Timer _timeoutTimer;
-            string _caption;
-            DialogResult _result = DialogResult.None;
-
-            JAXMessageBox(string text, int boxType, string caption, int timeout)
+            public enum Result
             {
-
-                MessageBoxButtons nButtons = (boxType % 16) switch
-                {
-                    1 => MessageBoxButtons.OKCancel,
-                    2 => MessageBoxButtons.AbortRetryIgnore,
-                    3 => MessageBoxButtons.YesNoCancel,
-                    4 => MessageBoxButtons.YesNo,
-                    5 => MessageBoxButtons.RetryCancel,
-                    _ => MessageBoxButtons.OK
-                };
-
-                MessageBoxIcon nIcon = ((boxType % 256) / 16) switch
-                {
-                    2 => MessageBoxIcon.Question,
-                    3 => MessageBoxIcon.Exclamation,
-                    4 => MessageBoxIcon.Information,
-                    _ => MessageBoxIcon.Stop
-                };
-
-                MessageBoxDefaultButton defaultButton = (boxType / 256) switch
-                {
-                    1 => MessageBoxDefaultButton.Button2,
-                    2 => MessageBoxDefaultButton.Button3,
-                    _ => MessageBoxDefaultButton.Button1
-                };
-
-
-                _caption = caption;
-                _timeoutTimer = new System.Threading.Timer(OnTimerElapsed!, null, timeout, System.Threading.Timeout.Infinite);
-                using (_timeoutTimer)
-                    _result = MessageBox.Show(text, caption, nButtons, nIcon, defaultButton);
+                None = 0,
+                OK = 1,
+                Cancel = 2,
+                Abort = 3,
+                Retry = 4,
+                Ignore = 5,
+                Yes = 6,
+                No = 7
             }
 
-            public static DialogResult Show(string text, int boxType, string caption, int timeout)
+            public static async Task<Result> Show(string text, int boxType, string caption, int timeout)
             {
-                return new JAXMessageBox(text, boxType, caption, timeout)._result;
+                var dialog = new MessageBoxWindow(text, boxType, caption, timeout);
+                await dialog.ShowDialog(GetOwner()!);
+                return dialog.DialogResult;
             }
 
-            void OnTimerElapsed(object state)
+            private static Window? GetOwner()
             {
-                IntPtr mbWnd = FindWindow("#32770", _caption); // lpClassName is #32770 for MessageBox
-                if (mbWnd != IntPtr.Zero)
-                    SendMessage(mbWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-                _timeoutTimer.Dispose();
-                _result = DialogResult.None;
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    return desktop.MainWindow;
+                return null;
             }
 
-            const int WM_CLOSE = 0x0010;
-            [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
-            static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
-            [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
-            static extern IntPtr SendMessage(IntPtr hWnd, UInt32 Msg, IntPtr wParam, IntPtr lParam);
+            private class MessageBoxWindow : Window
+            {
+                public Result DialogResult { get; private set; } = Result.None;
+                private readonly DispatcherTimer? _timeoutTimer;
+
+                public MessageBoxWindow(string text, int boxType, string caption, int timeout)
+                {
+                    Title = caption;
+                    Width = 450;
+                    Height = 200;
+                    CanResize = false;
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                    ShowInTaskbar = false;
+
+                    // Button set
+                    var buttons = (boxType % 16) switch
+                    {
+                        1 => new[] { ("OK", Result.OK), ("Cancel", Result.Cancel) },
+                        2 => new[] { ("Abort", Result.Abort), ("Retry", Result.Retry), ("Ignore", Result.Ignore) },
+                        3 => new[] { ("Yes", Result.Yes), ("No", Result.No), ("Cancel", Result.Cancel) },
+                        4 => new[] { ("Yes", Result.Yes), ("No", Result.No) },
+                        5 => new[] { ("Retry", Result.Retry), ("Cancel", Result.Cancel) },
+                        _ => new[] { ("OK", Result.OK) }
+                    };
+
+                    // Default button index (0-based)
+                    int defaultIndex = (boxType / 256) switch
+                    {
+                        1 => 1,
+                        2 => 2,
+                        _ => 0
+                    };
+                    if (defaultIndex >= buttons.Length) defaultIndex = 0;
+
+                    // Icon text (simple representation)
+                    string iconText = ((boxType % 256) / 16) switch
+                    {
+                        2 => "?",
+                        3 => "!",
+                        4 => "i",
+                        _ => "✕"
+                    };
+
+                    var iconBlock = new TextBlock
+                    {
+                        Text = iconText,
+                        FontSize = 28,
+                        FontWeight = FontWeight.Bold,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Margin = new Thickness(15, 15, 10, 0),
+                        Foreground = Brushes.DarkRed
+                    };
+
+                    var messageBlock = new TextBlock
+                    {
+                        Text = text,
+                        TextWrapping = TextWrapping.Wrap,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Margin = new Thickness(0, 15, 15, 15)
+                    };
+
+                    var contentPanel = new Grid
+                    {
+                        ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+                        Children = { iconBlock, messageBlock }
+                    };
+                    Grid.SetColumn(messageBlock, 1);
+
+                    var buttonPanel = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Spacing = 10,
+                        Margin = new Thickness(0, 0, 0, 15)
+                    };
+
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        var (captionBtn, result) = buttons[i];
+                        var btn = new Button
+                        {
+                            Content = captionBtn,
+                            Width = 85,
+                            IsDefault = i == defaultIndex,
+                            IsCancel = result == Result.Cancel
+                        };
+                        btn.Click += (_, _) =>
+                        {
+                            DialogResult = result;
+                            Close();
+                        };
+                        buttonPanel.Children.Add(btn);
+                    }
+
+                    Content = new DockPanel
+                    {
+                        Children = { contentPanel, buttonPanel }
+                    };
+                    DockPanel.SetDock(buttonPanel, Dock.Bottom);
+
+                    // Timeout
+                    if (timeout > 0)
+                    {
+                        _timeoutTimer = new DispatcherTimer
+                        {
+                            Interval = TimeSpan.FromMilliseconds(timeout)
+                        };
+                        _timeoutTimer.Tick += (_, _) =>
+                        {
+                            _timeoutTimer.Stop();
+                            DialogResult = Result.None;
+                            Close();
+                        };
+                        _timeoutTimer.Start();
+                    }
+
+                    Closed += (_, _) => _timeoutTimer?.Stop();
+                }
+            }
         }
 
+        ///// <summary>
+        ///// Exact emulation of Visual FoxPro PUTFILE()
+        ///// Syntax: PUTFILE([cCustomText] [, cFileName] [, cFileExtensions])
+        ///// Returns full path or "" on Cancel — exactly like VFP
+        ///// Works on Windows and Linux (.NET 6+ WinForms)
+        ///// </summary>
+        //public static string PutFile(string customText, string fileName, string fileExtensions)
+        //{
+        //    using (var dlg = new SaveFileDialog())
+        //    {
+        //        // 1. Dialog title (cCustomText)
+        //        if (!string.IsNullOrWhiteSpace(customText))
+        //            dlg.Title = customText.Trim();
+        //        else
+        //            dlg.Title = "Save As";  // VFP default
 
+        //        // 2. Pre-filled filename (cFileName)
+        //        if (!string.IsNullOrWhiteSpace(fileName))
+        //        {
+        //            string cleanName = fileName.Trim();
+        //            // VFP behavior: if full path, use filename only but set directory
+        //            dlg.FileName = System.IO.Path.GetFileName(cleanName);
 
-        /// <summary>
-        /// Exact emulation of Visual FoxPro PUTFILE()
-        /// Syntax: PUTFILE([cCustomText] [, cFileName] [, cFileExtensions])
-        /// Returns full path or "" on Cancel — exactly like VFP
-        /// Works on Windows and Linux (.NET 6+ WinForms)
-        /// </summary>
-        public static string PutFile(string customText, string fileName, string fileExtensions)
+        //            string? dir = System.IO.Path.GetDirectoryName(cleanName);
+        //            if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+        //                dlg.InitialDirectory = dir;
+        //        }
+
+        //        // 3. File extensions / filter (cFileExtensions)
+        //        string filter = "All files (*.*)|*.*";
+        //        string? defaultExt = "";
+        //        if (!string.IsNullOrWhiteSpace(fileExtensions))
+        //        {
+        //            string ext = fileExtensions.Trim();
+        //            if (ext.Contains('|') || ext.Contains(';'))
+        //            {
+        //                // Full filter string like "Text Files (*.txt)|*.txt|All Files (*.*)|*.*"
+        //                filter = ext.Replace(';', '|');  // Standardize to |
+        //            }
+        //            else
+        //            {
+        //                // Simple extension(s) like "txt" or "txt;doc"
+        //                filter = BuildFilter(ext);
+        //            }
+
+        //            // Set DefaultExt to first extension in filter
+        //            var firstExt = filter.Split('|').Skip(1).FirstOrDefault()?.TrimStart('*', '.');
+        //            if (!string.IsNullOrEmpty(firstExt))
+        //                defaultExt = firstExt.Split(';').FirstOrDefault()?.TrimStart('*', '.');
+        //        }
+        //        dlg.Filter = filter;
+        //        dlg.FilterIndex = 1;
+        //        if (!string.IsNullOrEmpty(defaultExt))
+        //            dlg.DefaultExt = defaultExt;
+
+        //        // VFP always prompts on overwrite
+        //        dlg.OverwritePrompt = true;
+        //        dlg.CheckPathExists = true;
+        //        dlg.RestoreDirectory = true;
+
+        //        // Show dialog
+        //        DialogResult result = dlg.ShowDialog();
+
+        //        return (result == DialogResult.OK) ? dlg.FileName : "";
+        //    }
+        //}
+
+        public static class PutFileDialog
         {
-            using (var dlg = new SaveFileDialog())
+            /// <summary>
+            /// Avalonia equivalent of VFP PUTFILE()
+            /// Returns full path or empty string on Cancel.
+            /// </summary>
+            public static async Task<string> PutFile(string customText, string fileName, string fileExtensions)
             {
-                // 1. Dialog title (cCustomText)
-                if (!string.IsNullOrWhiteSpace(customText))
-                    dlg.Title = customText.Trim();
-                else
-                    dlg.Title = "Save As";  // VFP default
+                var owner = GetOwner();
+                if (owner == null)
+                    return string.Empty;
 
-                // 2. Pre-filled filename (cFileName)
+                var storage = owner.StorageProvider;
+                if (!storage.CanSave)
+                    return string.Empty;
+
+                // Build file type filters
+                var fileTypes = BuildFileTypes(fileExtensions);
+
+                // Suggested name and starting location
+                string? suggestedName = null;
+                IStorageFolder? startLocation = null;
+
                 if (!string.IsNullOrWhiteSpace(fileName))
                 {
                     string cleanName = fileName.Trim();
-                    // VFP behavior: if full path, use filename only but set directory
-                    dlg.FileName = System.IO.Path.GetFileName(cleanName);
+                    suggestedName = Path.GetFileName(cleanName);
 
-                    string? dir = System.IO.Path.GetDirectoryName(cleanName);
+                    string? dir = Path.GetDirectoryName(cleanName);
                     if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
-                        dlg.InitialDirectory = dir;
+                    {
+                        startLocation = await storage.TryGetFolderFromPathAsync(dir);
+                    }
                 }
 
-                // 3. File extensions / filter (cFileExtensions)
-                string filter = "All files (*.*)|*.*";
-                string? defaultExt = "";
-                if (!string.IsNullOrWhiteSpace(fileExtensions))
+                var options = new FilePickerSaveOptions
                 {
-                    string ext = fileExtensions.Trim();
-                    if (ext.Contains('|') || ext.Contains(';'))
-                    {
-                        // Full filter string like "Text Files (*.txt)|*.txt|All Files (*.*)|*.*"
-                        filter = ext.Replace(';', '|');  // Standardize to |
-                    }
-                    else
-                    {
-                        // Simple extension(s) like "txt" or "txt;doc"
-                        filter = BuildFilter(ext);
-                    }
+                    Title = string.IsNullOrWhiteSpace(customText) ? "Save As" : customText.Trim(),
+                    SuggestedFileName = suggestedName,
+                    FileTypeChoices = fileTypes,
+                    SuggestedStartLocation = startLocation,
+                    ShowOverwritePrompt = true
+                };
 
-                    // Set DefaultExt to first extension in filter
-                    var firstExt = filter.Split('|').Skip(1).FirstOrDefault()?.TrimStart('*', '.');
-                    if (!string.IsNullOrEmpty(firstExt))
-                        defaultExt = firstExt.Split(';').FirstOrDefault()?.TrimStart('*', '.');
+                var result = await storage.SaveFilePickerAsync(options);
+
+                return result?.TryGetLocalPath() ?? string.Empty;
+            }
+
+            private static Window? GetOwner()
+            {
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    return desktop.MainWindow;
+                return null;
+            }
+
+            private static FilePickerFileType[] BuildFileTypes(string fileExtensions)
+            {
+                if (string.IsNullOrWhiteSpace(fileExtensions))
+                {
+                    return new[]
+                    {
+                    new FilePickerFileType("All files") { Patterns = new[] { "*.*" } }
+                };
                 }
-                dlg.Filter = filter;
-                dlg.FilterIndex = 1;
-                if (!string.IsNullOrEmpty(defaultExt))
-                    dlg.DefaultExt = defaultExt;
 
-                // VFP always prompts on overwrite
-                dlg.OverwritePrompt = true;
-                dlg.CheckPathExists = true;
-                dlg.RestoreDirectory = true;
+                string ext = fileExtensions.Trim();
 
-                // Show dialog
-                DialogResult result = dlg.ShowDialog();
+                // Full filter string style: "Text Files (*.txt)|*.txt|All Files (*.*)|*.*"
+                if (ext.Contains('|') || ext.Contains(';'))
+                {
+                    var parts = ext.Replace(';', '|').Split('|', StringSplitOptions.RemoveEmptyEntries);
+                    var types = new System.Collections.Generic.List<FilePickerFileType>();
 
-                return (result == DialogResult.OK) ? dlg.FileName : "";
+                    for (int i = 0; i < parts.Length; i += 2)
+                    {
+                        string name = parts[i].Trim();
+                        string patterns = (i + 1 < parts.Length) ? parts[i + 1].Trim() : "*.*";
+                        types.Add(new FilePickerFileType(name)
+                        {
+                            Patterns = patterns.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                                               .Select(p => p.Trim())
+                                               .ToArray()
+                        });
+                    }
+
+                    if (types.Count > 0)
+                        return types.ToArray();
+                }
+
+                // Simple extension(s): "txt" or "txt;doc"
+                var simplePatterns = ext.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                                        .Select(e => "*." + e.Trim().TrimStart('*', '.'))
+                                        .ToArray();
+
+                return new[]
+                {
+                new FilePickerFileType(string.Join(", ", simplePatterns))
+                {
+                    Patterns = simplePatterns
+                },
+                new FilePickerFileType("All files") { Patterns = new[] { "*.*" } }
+            };
             }
         }
 
@@ -1593,167 +1921,280 @@ namespace JAXBase.Utilities
         }
 
 
-        /// <summary>
-        /// VFP-style GETDATE([dDate|tDateTime]) — Windows/Linux/macOS compatible (.NET 6+)
-        /// - No parameter or DateTime → shows Date + Time picker
-        /// - Date parameter → shows only Date picker (time fixed to 00:00:00)
-        /// - Returns DateTime with time = midnight if input was Date type
-        /// - Returns selected DateTime (with time) if DateTime or no param
-        /// - Returns DateTime.MinValue on Cancel
-        /// </summary>
-        /// 
+        ///// <summary>
+        ///// VFP-style GETDATE([dDate|tDateTime]) — Windows/Linux/macOS compatible (.NET 6+)
+        ///// - No parameter or DateTime → shows Date + Time picker
+        ///// - Date parameter → shows only Date picker (time fixed to 00:00:00)
+        ///// - Returns DateTime with time = midnight if input was Date type
+        ///// - Returns selected DateTime (with time) if DateTime or no param
+        ///// - Returns DateTime.MinValue on Cancel
+        ///// </summary>
+        ///// 
 
-        /*
-         * Linux/Mac version is ugly as hell - find something better!
-         */
-        public static DateTime GetDate(DateTime initial, bool isDateOnly)
+        //public static DateTime GetDate(DateTime initial, bool isDateOnly)
+        //{
+        //    bool isWindows = OperatingSystem.IsWindows();
+
+        //    using var form = new Form
+        //    {
+        //        Text = isDateOnly ? "Select Date" : "Select Date and Time",
+        //        StartPosition = FormStartPosition.CenterScreen,
+        //        FormBorderStyle = FormBorderStyle.FixedDialog,
+        //        MaximizeBox = false,
+        //        MinimizeBox = false,
+        //        ClientSize = new Size(isWindows ? 225 : 280, isWindows ? (isDateOnly ? 260 : 260) : 200),
+        //        Font = new Font("Segoe UI", 9F)
+        //    };
+
+        //    // Date selection control
+        //    Control dateControl;
+        //    if (isWindows)
+        //    {
+        //        // Windows: Use MonthCalendar for VFP-like date picker
+        //        var monthCalendar = new MonthCalendar
+        //        {
+        //            Location = new Point(15, 15),
+        //            MaxSelectionCount = 1
+        //        };
+        //        dateControl = monthCalendar;
+        //    }
+        //    else
+        //    {
+        //        // Linux/macOS: Use DateTimePicker with date-only format
+        //        var datePicker = new DateTimePicker
+        //        {
+        //            Format = DateTimePickerFormat.Custom,
+        //            CustomFormat = "MMMM dd, yyyy",
+        //            Width = 250,
+        //            Location = new Point(15, 20)
+        //        };
+        //        dateControl = datePicker;
+        //    }
+
+        //    // Time selection (hidden for date-only mode)
+        //    DateTimePicker? timePicker = null;
+        //    Label? lblTime = null;
+        //    if (!isDateOnly)
+        //    {
+        //        timePicker = new DateTimePicker
+        //        {
+        //            Format = DateTimePickerFormat.Time,
+        //            ShowUpDown = true,
+        //            Width = isWindows ? 140 : 200,
+        //            Location = new Point(isWindows ? 15 : 15, isWindows ? dateControl.Bottom + 22 : 80)
+        //        };
+        //        lblTime = new Label
+        //        {
+        //            Text = "Time:",
+        //            AutoSize = true,
+        //            Location = new Point(isWindows ? 165 : 15, timePicker.Top + 3)
+        //        };
+        //    }
+
+        //    // Buttons
+        //    //int btnTop = isWindows ? (isDateOnly ? dateControl.Bottom + 20 : timePicker!.Bottom + 20) : 140;
+        //    int btnTop = isWindows ? dateControl.Bottom + 50 : 140;
+
+        //    var btnOK = new Button
+        //    {
+        //        Text = "OK",
+        //        DialogResult = DialogResult.OK,
+        //        Location = new Point(45, btnTop),
+        //        Width = 75
+        //    };
+
+        //    var btnCancel = new Button
+        //    {
+        //        Text = "Cancel",
+        //        DialogResult = DialogResult.Cancel,
+        //        Location = new Point(130, btnTop),
+        //        Width = 75
+        //    };
+
+        //    // Add controls
+        //    form.Controls.Add(dateControl);
+        //    if (timePicker != null)
+        //    {
+        //        form.Controls.Add(timePicker);
+        //        form.Controls.Add(lblTime);
+        //    }
+        //    form.Controls.Add(btnOK);
+        //    form.Controls.Add(btnCancel);
+        //    form.AcceptButton = btnOK;
+        //    form.CancelButton = btnCancel;
+
+        //    // Set initial value
+        //    DateTime now = DateTime.Now;
+        //    DateTime selected = initial;
+        //    if (isWindows)
+        //    {
+        //        ((MonthCalendar)dateControl).SetDate(selected.Date);
+        //    }
+        //    else
+        //    {
+        //        ((DateTimePicker)dateControl).Value = selected.Date;
+        //    }
+        //    if (timePicker != null)
+        //    {
+        //        timePicker.Value = selected;
+        //    }
+
+        //    // If Date-only mode, force time to midnight
+        //    if (isDateOnly && timePicker != null)
+        //    {
+        //        timePicker.Value = selected.Date;
+        //        timePicker.Visible = false;
+
+        //        if (lblTime is not null)
+        //            lblTime.Visible = false;
+
+        //        form.ClientSize = new Size(form.ClientSize.Width, dateControl.Bottom + 80);
+        //    }
+
+        //    form.Shown += (s, e) =>
+        //    {
+        //        if (isWindows)
+        //            ((MonthCalendar)dateControl).Focus();
+        //        else
+        //            ((DateTimePicker)dateControl).Focus();
+        //    };
+
+        //    if (form.ShowDialog() != DialogResult.OK)
+        //        return DateTime.MinValue; // Cancel
+
+        //    DateTime result;
+        //    if (isWindows)
+        //    {
+        //        result = ((MonthCalendar)dateControl).SelectionStart.Date;
+        //    }
+        //    else
+        //    {
+        //        result = ((DateTimePicker)dateControl).Value.Date;
+        //    }
+
+        //    if (!isDateOnly && timePicker != null)
+        //    {
+        //        result = result.Add(timePicker.Value.TimeOfDay);
+        //    }
+
+        //    // Final rule: if input was Date type → return with time = 00:00:00
+        //    return result;
+        //}
+
+        public static class GetDateDialog
         {
-            bool isWindows = OperatingSystem.IsWindows();
-
-            using var form = new Form
+            /// <summary>
+            /// Avalonia equivalent of VFP GETDATE()
+            /// Returns DateTime.MinValue on Cancel.
+            /// </summary>
+            public static async Task<DateTime> GetDate(DateTime initial, bool isDateOnly)
             {
-                Text = isDateOnly ? "Select Date" : "Select Date and Time",
-                StartPosition = FormStartPosition.CenterScreen,
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                MaximizeBox = false,
-                MinimizeBox = false,
-                ClientSize = new Size(isWindows ? 225 : 280, isWindows ? (isDateOnly ? 260 : 260) : 200),
-                Font = new Font("Segoe UI", 9F)
-            };
+                var dialog = new DateTimePickerWindow(initial, isDateOnly);
+                await dialog.ShowDialog(GetOwner()!);
+                return dialog.WasCancelled ? DateTime.MinValue : dialog.SelectedDateTime;
+            }
 
-            // Date selection control
-            Control dateControl;
-            if (isWindows)
+            private static Window? GetOwner()
             {
-                // Windows: Use MonthCalendar for VFP-like date picker
-                var monthCalendar = new MonthCalendar
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    return desktop.MainWindow;
+                return null;
+            }
+
+            private class DateTimePickerWindow : Window
+            {
+                private readonly DatePicker _datePicker;
+                private readonly TimePicker? _timePicker;
+                public bool WasCancelled { get; private set; } = true;
+                public DateTime SelectedDateTime { get; private set; } = DateTime.MinValue;
+
+                public DateTimePickerWindow(DateTime initial, bool isDateOnly)
                 {
-                    Location = new Point(15, 15),
-                    MaxSelectionCount = 1
-                };
-                dateControl = monthCalendar;
-            }
-            else
-            {
-                // Linux/macOS: Use DateTimePicker with date-only format
-                var datePicker = new DateTimePicker
+                    Title = isDateOnly ? "Select Date" : "Select Date and Time";
+                    Width = 340;
+                    Height = isDateOnly ? 220 : 280;
+                    CanResize = false;
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                    ShowInTaskbar = false;
+
+                    _datePicker = new DatePicker
+                    {
+                        SelectedDate = new DateTimeOffset(initial.Date),
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        Margin = new Thickness(20, 20, 20, 10)
+                    };
+
+                    var mainPanel = new StackPanel
+                    {
+                        Margin = new Thickness(0),
+                        Spacing = 8
+                    };
+                    mainPanel.Children.Add(_datePicker);
+
+                    if (!isDateOnly)
+                    {
+                        var timeLabel = new TextBlock
+                        {
+                            Text = "Time:",
+                            Margin = new Thickness(20, 0, 0, 0)
+                        };
+                        mainPanel.Children.Add(timeLabel);
+
+                        _timePicker = new TimePicker
+                        {
+                            SelectedTime = initial.TimeOfDay,
+                            ClockIdentifier = "24HourClock",
+                            HorizontalAlignment = HorizontalAlignment.Stretch,
+                            Margin = new Thickness(20, 0, 20, 10)
+                        };
+                        mainPanel.Children.Add(_timePicker);
+                    }
+
+                    var buttonPanel = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Spacing = 12,
+                        Margin = new Thickness(0, 10, 0, 20)
+                    };
+
+                    var okButton = new Button
+                    {
+                        Content = "OK",
+                        Width = 80,
+                        IsDefault = true
+                    };
+                    okButton.Click += (_, _) => Accept();
+
+                    var cancelButton = new Button
+                    {
+                        Content = "Cancel",
+                        Width = 80,
+                        IsCancel = true
+                    };
+                    cancelButton.Click += (_, _) => Close();
+
+                    buttonPanel.Children.Add(okButton);
+                    buttonPanel.Children.Add(cancelButton);
+                    mainPanel.Children.Add(buttonPanel);
+
+                    Content = mainPanel;
+
+                    Opened += (_, _) => _datePicker.Focus();
+                }
+
+                private void Accept()
                 {
-                    Format = DateTimePickerFormat.Custom,
-                    CustomFormat = "MMMM dd, yyyy",
-                    Width = 250,
-                    Location = new Point(15, 20)
-                };
-                dateControl = datePicker;
+                    var date = _datePicker.SelectedDate?.DateTime.Date ?? DateTime.Today;
+                    if (_timePicker != null)
+                    {
+                        date = date.Add(_timePicker.SelectedTime ?? TimeSpan.Zero);
+                    }
+                    SelectedDateTime = date;
+                    WasCancelled = false;
+                    Close();
+                }
             }
-
-            // Time selection (hidden for date-only mode)
-            DateTimePicker? timePicker = null;
-            Label? lblTime = null;
-            if (!isDateOnly)
-            {
-                timePicker = new DateTimePicker
-                {
-                    Format = DateTimePickerFormat.Time,
-                    ShowUpDown = true,
-                    Width = isWindows ? 140 : 200,
-                    Location = new Point(isWindows ? 15 : 15, isWindows ? dateControl.Bottom + 22 : 80)
-                };
-                lblTime = new Label
-                {
-                    Text = "Time:",
-                    AutoSize = true,
-                    Location = new Point(isWindows ? 165 : 15, timePicker.Top + 3)
-                };
-            }
-
-            // Buttons
-            //int btnTop = isWindows ? (isDateOnly ? dateControl.Bottom + 20 : timePicker!.Bottom + 20) : 140;
-            int btnTop = isWindows ? dateControl.Bottom + 50 : 140;
-
-            var btnOK = new Button
-            {
-                Text = "OK",
-                DialogResult = DialogResult.OK,
-                Location = new Point(45, btnTop),
-                Width = 75
-            };
-
-            var btnCancel = new Button
-            {
-                Text = "Cancel",
-                DialogResult = DialogResult.Cancel,
-                Location = new Point(130, btnTop),
-                Width = 75
-            };
-
-            // Add controls
-            form.Controls.Add(dateControl);
-            if (timePicker != null)
-            {
-                form.Controls.Add(timePicker);
-                form.Controls.Add(lblTime);
-            }
-            form.Controls.Add(btnOK);
-            form.Controls.Add(btnCancel);
-            form.AcceptButton = btnOK;
-            form.CancelButton = btnCancel;
-
-            // Set initial value
-            DateTime now = DateTime.Now;
-            DateTime selected = initial;
-            if (isWindows)
-            {
-                ((MonthCalendar)dateControl).SetDate(selected.Date);
-            }
-            else
-            {
-                ((DateTimePicker)dateControl).Value = selected.Date;
-            }
-            if (timePicker != null)
-            {
-                timePicker.Value = selected;
-            }
-
-            // If Date-only mode, force time to midnight
-            if (isDateOnly && timePicker != null)
-            {
-                timePicker.Value = selected.Date;
-                timePicker.Visible = false;
-
-                if (lblTime is not null)
-                    lblTime.Visible = false;
-
-                form.ClientSize = new Size(form.ClientSize.Width, dateControl.Bottom + 80);
-            }
-
-            form.Shown += (s, e) =>
-            {
-                if (isWindows)
-                    ((MonthCalendar)dateControl).Focus();
-                else
-                    ((DateTimePicker)dateControl).Focus();
-            };
-
-            if (form.ShowDialog() != DialogResult.OK)
-                return DateTime.MinValue; // Cancel
-
-            DateTime result;
-            if (isWindows)
-            {
-                result = ((MonthCalendar)dateControl).SelectionStart.Date;
-            }
-            else
-            {
-                result = ((DateTimePicker)dateControl).Value.Date;
-            }
-
-            if (!isDateOnly && timePicker != null)
-            {
-                result = result.Add(timePicker.Value.TimeOfDay);
-            }
-
-            // Final rule: if input was Date type → return with time = 00:00:00
-            return result;
         }
 
         // More GROK supplied routines that I modified to make it work right.
@@ -1836,13 +2277,13 @@ namespace JAXBase.Utilities
          * 
          * TODO - TEST THIS
          */
-        public static int NetInKeyToVFP(string key, int nKeyCode, System.Windows.Forms.Keys modifiers)
+        public static int NetInKeyToVFP(string key, int nKeyCode, Avalonia.Input.Key modifiers)
         {
             int result = 0;
-            bool Shift = modifiers == Keys.Shift;
-            bool Alt = modifiers == Keys.Alt;
-            bool Ctrl = modifiers == Keys.Control;
-            bool CapsLock = modifiers == Keys.CapsLock;
+            bool Shift = modifiers.HasFlag(Avalonia.Input.KeyModifiers.Shift);
+            bool Alt = modifiers.HasFlag(Avalonia.Input.KeyModifiers.Alt);
+            bool Ctrl = modifiers.HasFlag(Avalonia.Input.KeyModifiers.Control);
+            bool CapsLock = modifiers == Avalonia.Input.Key.CapsLock;
 
             // Keydown and KeyUp fire the events.  Only listen if key is down
             if (nKeyCode != 0)

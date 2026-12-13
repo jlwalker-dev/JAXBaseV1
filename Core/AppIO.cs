@@ -24,9 +24,13 @@ namespace JAXBase.Core
 
         public static void SendToIDE(string text)
         {
-            // Write results to screen
+            // Write results to screen and refresh the main window if available, otherwise ignore
             JAXApp.MainWindowInstance?.AppendMainOutput(text);
+            JAXApp.MainWindowInstance?.InvalidateMeasure();
+            JAXApp.MainWindowInstance?.InvalidateArrange();
+            JAXApp.MainWindowInstance?.InvalidateVisual();
 
+            // send to alternate file if requested
             if (Program.CurrentApp.CurrentDS.JaxSettings.Alternate && !string.IsNullOrWhiteSpace(Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name))
             {
                 JAXLib.StrToFile(text, Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name, 3);
