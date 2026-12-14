@@ -103,9 +103,9 @@ namespace JAXBase.Core
                     {
                         AppIO.DebugLog(string.Format("CodeCache.Count={0}, AppLevels[{1}].PRGCacheIdx={2} in {3}", Program.CurrentApp.CodeCache.Count, Program.CurrentApp.AppLevels.Count - 1, Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].PRGCacheIdx, System.Reflection.MethodBase.GetCurrentMethod()!.Name), false);
                     }
-
-                    CallOnError(Program.CurrentApp.Errors.Count - 1);
                 }
+
+                CallOnError(Program.CurrentApp.Errors.Count - 1).Wait();
             }
         }
 
@@ -113,11 +113,11 @@ namespace JAXBase.Core
         /* ------------------------------------------------------------------------------------------*
          * OnError 
          * ------------------------------------------------------------------------------------------*/
-        public static void CallOnError(int ErrorToHandle)
+        public static async Task CallOnError(int ErrorToHandle)
         {
             Program.CurrentApp.CurrentError = ErrorToHandle;
 
-            // Need to implement CURRENTLEVEL since RESUME and RESUME NEXT
+            // Needed to implement CURRENTLEVEL since RESUME and RESUME NEXT
             // may send control back to the routine that has the error
             int appLevel = Program.CurrentApp.CurrentAppLevel;
             int stackPos = -1;
@@ -172,6 +172,15 @@ namespace JAXBase.Core
             {
                 Program.CurrentApp.InError = 2;
                 Program.CurrentApp.InErrorTrap = true;
+            }
+
+            if (Program.CurrentApp.InErrorTrap == false)
+            {
+                // There is no ON ERROR command and no TRY/CATCH so we need
+                // to throw the error back to the caller and end all processing.
+                Program.CurrentApp.RuntimeFlag = false;
+                JAXErrors err = GetCurrentError();
+                await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
             }
         }
 
