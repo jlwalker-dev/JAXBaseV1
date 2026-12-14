@@ -22,15 +22,33 @@ namespace JAXBase.Core
             AppIO.DebugLog("TALK: " + text, true); // Always write to the log file
         }
 
+        //public static void SendToIDE(string text)
+        //{
+        //    // Write results to screen and refresh the main window if available, otherwise ignore
+        //    JAXApp.MainWindowInstance?.AppendMainOutput(text);
+
+        //    // send to alternate file if requested
+        //    if (Program.CurrentApp.CurrentDS.JaxSettings.Alternate && !string.IsNullOrWhiteSpace(Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name))
+        //    {
+        //        JAXLib.StrToFile(text, Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name, 3);
+        //    }
+        //}
+
         public static void SendToIDE(string text)
         {
-            // Write results to screen and refresh the main window if available, otherwise ignore
-            JAXApp.MainWindowInstance?.AppendMainOutput(text);
-            JAXApp.MainWindowInstance?.InvalidateMeasure();
-            JAXApp.MainWindowInstance?.InvalidateArrange();
-            JAXApp.MainWindowInstance?.InvalidateVisual();
+            if (JAXApp.MainWindowInstance == null)
+                return;
 
-            // send to alternate file if requested
+            void DoUpdate()
+            {
+                JAXApp.MainWindowInstance?.AppendMainOutput(text);
+            }
+
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+                DoUpdate();
+            else
+                Avalonia.Threading.Dispatcher.UIThread.Post(DoUpdate);
+
             if (Program.CurrentApp.CurrentDS.JaxSettings.Alternate && !string.IsNullOrWhiteSpace(Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name))
             {
                 JAXLib.StrToFile(text, Program.CurrentApp.CurrentDS.JaxSettings.Alternate_Name, 3);

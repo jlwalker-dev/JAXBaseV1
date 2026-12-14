@@ -77,7 +77,7 @@ namespace JAXBase
         private ScrollViewer? _mainOutputScroll;
 
         public readonly AppClass App;
-        public JAXBase.FloatingPanel commandWindow;
+        public FloatingPanel commandWindow;
 
         public MainWindow(AppClass app)
         {
@@ -209,47 +209,85 @@ namespace JAXBase
         /// Appends free text to the full-screen workspace output area.
         /// New lines appear at the bottom and the view scrolls up (old text exits the top).
         /// </summary>
+        /// 
         public void AppendMainOutput(string text)
         {
-            if (_mainOutputText is not null && _mainOutputText.Inlines is not null && string.IsNullOrEmpty(text) == false)
+            if (_mainOutputText is null || _mainOutputText.Inlines is null || string.IsNullOrEmpty(text))
+                return;
+
+            var lines = text.Split(["\r\n", "\r", "\n"], System.StringSplitOptions.None);
+
+            for (int i = 0; i < lines.Length; i++)
             {
-                // Split on \r\n, \n, or \r
-                var lines = text.Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
+                if (_mainOutputText.Inlines.Count > 0)
+                    _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.LineBreak());
 
-                bool isFirst = _mainOutputText.Inlines.Count == 0;
-
-                for (int i = 0; i < lines.Length; i++)
-                {
-                    // Only add separator if not the very first content ever
-                    if (isFirst || string.IsNullOrEmpty(lines[i]))
-                    {
-                        _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.LineBreak());
-                    }
-
-                    if (!string.IsNullOrEmpty(lines[i]))
-                    {
-                        _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.Run(lines[i]));
-                    }
-                }
-
-                // Optional: crude line limiting (approximate)
-                // Count runs + breaks roughly
-                if (_mainOutputText.Inlines.Count > 4000)
-                {
-                    int removeCount = _mainOutputText.Inlines.Count - 3000;
-                    for (int i = 0; i < removeCount && _mainOutputText.Inlines.Count > 0; i++)
-                    {
-                        _mainOutputText.Inlines.RemoveAt(0);
-                    }
-                }
-
-                if (_mainOutputScroll != null)
-                {
-                    _mainOutputScroll.UpdateLayout();
-                    _mainOutputScroll.ScrollToEnd();
-                }
+                if (!string.IsNullOrEmpty(lines[i]))
+                    _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.Run(lines[i]));
             }
+
+            if (_mainOutputText.Inlines.Count > 4000)
+            {
+                int removeCount = _mainOutputText.Inlines.Count - 3000;
+                for (int i = 0; i < removeCount && _mainOutputText.Inlines.Count > 0; i++)
+                    _mainOutputText.Inlines.RemoveAt(0);
+            }
+
+            _mainOutputText.InvalidateMeasure();
+            _mainOutputText.InvalidateVisual();
+
+            if (_mainOutputScroll != null)
+            {
+                _mainOutputScroll.UpdateLayout();
+                _mainOutputScroll.ScrollToEnd();
+            }
+
+            // Force the dispatcher to process the pending layout/render now
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs(Avalonia.Threading.DispatcherPriority.Render);
         }
+
+
+        //public void AppendMainOutput(string text)
+        //{
+        //    if (_mainOutputText is not null && _mainOutputText.Inlines is not null && string.IsNullOrEmpty(text) == false)
+        //    {
+        //        // Split on \r\n, \n, or \r
+        //        var lines = text.Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
+
+        //        bool isFirst = _mainOutputText.Inlines.Count == 0;
+
+        //        for (int i = 0; i < lines.Length; i++)
+        //        {
+        //            // Only add separator if not the very first content ever
+        //            if (isFirst || string.IsNullOrEmpty(lines[i]))
+        //            {
+        //                _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.LineBreak());
+        //            }
+
+        //            if (!string.IsNullOrEmpty(lines[i]))
+        //            {
+        //                _mainOutputText.Inlines.Add(new Avalonia.Controls.Documents.Run(lines[i]));
+        //            }
+        //        }
+
+        //        // Optional: crude line limiting (approximate)
+        //        // Count runs + breaks roughly
+        //        if (_mainOutputText.Inlines.Count > 4000)
+        //        {
+        //            int removeCount = _mainOutputText.Inlines.Count - 3000;
+        //            for (int i = 0; i < removeCount && _mainOutputText.Inlines.Count > 0; i++)
+        //            {
+        //                _mainOutputText.Inlines.RemoveAt(0);
+        //            }
+        //        }
+
+        //        if (_mainOutputScroll != null)
+        //        {
+        //            _mainOutputScroll.UpdateLayout();
+        //            _mainOutputScroll.ScrollToEnd();
+        //        }
+        //    }
+        //}
 
 
         /// <summary>

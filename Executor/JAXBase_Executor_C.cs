@@ -808,8 +808,6 @@ namespace JAXBase.Executor
 
             try
             {
-                Program.CurrentApp.InCompile = true;
-
                 string cType = string.IsNullOrWhiteSpace(eCodes.SUBCMD) ? "P" : eCodes.SUBCMD;
 
                 JAXObjects.Token answer = eCodes.Expressions.Count > 0 ? await Program.CurrentApp.SolveFromRPNString(eCodes.Expressions[0].RNPExpr) : throw new Exception("1|");
@@ -843,6 +841,9 @@ namespace JAXBase.Executor
                 // TODO NOW - handle wildcards
                 FilerLib.GetDirectory(FQFN, out string[] fileArray);
 
+                bool found = false;
+                if (fileArray.Length < 1) throw new Exception("1|" + fName);
+
                 for (int i = 0; i < fileArray.Length; i++)
                 {
                     AppErrorHandling.ClearErrors();
@@ -854,16 +855,23 @@ namespace JAXBase.Executor
                     {
                         if (fExt.Equals("PROJ", StringComparison.OrdinalIgnoreCase))
                         {
+                            found = true;
+                            Program.CurrentApp.InCompile = true;
+                            Program.CurrentApp.InCompile = false;
                         }
                         else
                         {
+                            found = true;
                             Program.CurrentApp.InCompileFileName = FQFN;
 
                             if (File.Exists(FQFN + ".err"))
                                 File.Delete(FQFN + ".err");
 
                             // Compile the module
+                            Program.CurrentApp.InCompile = true;
                             cCode = AppHelper.CompileModule(fPath + fileInfo[0], cType);
+                            Program.CurrentApp.InCompile = false;
+
                         }
                         // Compile and return compiled filename to cCode
                         cCode = AppHelper.CompileModule(fPath + fileInfo[0], "P");
@@ -878,8 +886,9 @@ namespace JAXBase.Executor
                             AppIO.Talk(fileInfo[0].ToUpper() + $" has {AppErrorHandling.ErrorCount()} errors");
                         }
                     }
-                    else
-                        throw new Exception("1|" + fName);
+
+                    // Did anything get compiled?
+                    if (!found) throw new Exception("1|" + fName);
                 }
             }
             catch (Exception ex)

@@ -6,3 +6,7 @@
 /.vs/JAXBaseV1
 /obj
 *.bin
+/bin
+/bin/Debug/net11.0-windows7.0/JAXBase.dll
+/bin/Debug/net11.0-windows7.0/JAXBase.exe
+/bin/Debug/net11.0-windows7.0/JAXBase.pdb
