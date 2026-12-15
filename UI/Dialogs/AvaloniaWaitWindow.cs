@@ -225,29 +225,26 @@ namespace JAXBase.UI.Dialogs
         {
             Title = caption;
             CanResize = false;
-            SizeToContent = Avalonia.Controls.SizeToContent.WidthAndHeight;
             WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterOwner;
+            Background = Avalonia.Media.Brushes.White;
             MinWidth = 280;
-            MinHeight = 120;
+            MinHeight = 130;
             MaxWidth = 600;
+            Width = 420;
+            Height = 160;
 
-            var root = new Avalonia.Controls.DockPanel();
-
-            var buttonPanel = new Avalonia.Controls.StackPanel
+            var root = new Avalonia.Controls.StackPanel
             {
-                Orientation = Avalonia.Layout.Orientation.Horizontal,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-                Margin = new Avalonia.Thickness(8),
-                Spacing = 8
+                Orientation = Avalonia.Layout.Orientation.Vertical,
+                Margin = new Avalonia.Thickness(16),
+                Spacing = 12
             };
-            Avalonia.Controls.DockPanel.SetDock(buttonPanel, Avalonia.Controls.Dock.Bottom);
-            root.Children.Add(buttonPanel);
 
             var contentPanel = new Avalonia.Controls.StackPanel
             {
                 Orientation = Avalonia.Layout.Orientation.Horizontal,
-                Margin = new Avalonia.Thickness(16, 16, 16, 8),
-                Spacing = 12
+                Spacing = 12,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
 
             if (icon != MessageBoxIcon.None)
@@ -257,7 +254,7 @@ namespace JAXBase.UI.Dialogs
                     Text = GetIconSymbol(icon),
                     FontSize = 28,
                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                    Margin = new Avalonia.Thickness(0, 0, 4, 0)
+                    Foreground = Avalonia.Media.Brushes.Black
                 };
                 contentPanel.Children.Add(iconBlock);
             }
@@ -267,14 +264,40 @@ namespace JAXBase.UI.Dialogs
                 Text = text,
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                MaxWidth = 420
+                MaxWidth = 420,
+                Foreground = Avalonia.Media.Brushes.Black,
+                FontSize = 14
             };
             contentPanel.Children.Add(textBlock);
             root.Children.Add(contentPanel);
 
+            var buttonPanel = new Avalonia.Controls.StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                Spacing = 8,
+                Margin = new Avalonia.Thickness(0, 8, 0, 0)
+            };
             CreateButtons(buttonPanel, buttons, defaultButton);
+            root.Children.Add(buttonPanel);
 
             Content = root;
+
+            this.Loaded += (_, _) =>
+            {
+                this.InvalidateMeasure();
+                this.InvalidateArrange();
+                if (this.Content is Avalonia.Controls.Control c)
+                {
+                    c.InvalidateMeasure();
+                    c.InvalidateArrange();
+                }
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    this.SizeToContent = Avalonia.Controls.SizeToContent.WidthAndHeight;
+                    this.InvalidateMeasure();
+                }, Avalonia.Threading.DispatcherPriority.Loaded);
+            };
 
             Closing += (_, e) =>
             {
@@ -295,8 +318,12 @@ namespace JAXBase.UI.Dialogs
                 var btn = new Avalonia.Controls.Button
                 {
                     Content = label,
-                    MinWidth = 75,
+                    MinWidth = 80,
+                    MinHeight = 28,
                     Margin = new Avalonia.Thickness(4, 0),
+                    Padding = new Avalonia.Thickness(12, 4),
+                    HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                    VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,
                     IsDefault = index == (int)defaultButton / 256,
                     IsCancel = isCancel
                 };

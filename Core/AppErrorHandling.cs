@@ -105,7 +105,11 @@ namespace JAXBase.Core
                     }
                 }
 
-                CallOnError(Program.CurrentApp.Errors.Count - 1).Wait();
+                // Do not block the UI thread; otherwise the dialog cannot process clicks or the close button.
+                if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+                    _ = CallOnError(Program.CurrentApp.Errors.Count - 1);
+                else
+                    CallOnError(Program.CurrentApp.Errors.Count - 1).Wait();
             }
         }
 
