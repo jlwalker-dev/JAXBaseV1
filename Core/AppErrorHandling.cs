@@ -1,12 +1,24 @@
-﻿using JAXBase.Language;
+﻿using JAXBase.Compiler;
+using JAXBase.Language;
+using JAXBase.UI.Dialogs;
 using JAXBase.Utilities;
 using JAXBase.XBase;
+using NodaTime.Calendars;
 
 namespace JAXBase.Core
 {
     public static class AppErrorHandling
     {
-        public static void HandleException(string curMethod, string exMessage)
+        /* ------------------------------------------------------------------------------------------*
+         * Handle Exceptions thrown by the runtime.  This will parse the exception message and
+         * display JAXBase code and log system errors.
+         * 
+         * TODO - handling of system errors need to be improved to display the system
+         *        error message displayed and perhaps a stack trace in a dialog box.  
+         *        A system error should also log as much info as possible about the 
+         *        environment and always get written to disk.
+         * ------------------------------------------------------------------------------------------*/
+        public static async Task HandleException(string curMethod, string exMessage)
         {
             int errCode = 0;
 
@@ -23,9 +35,20 @@ namespace JAXBase.Core
                         AppIO.DebugLog($"Compile Error: {errMsg[1].Trim()} in {curMethod}", false);
                 }
             }
-
-            if (errCode == 0)
+            else
+            {
+                // System error
                 SetError(9999, $"9999|{curMethod}|{exMessage}", curMethod);
+                Program.CurrentApp.RuntimeFlag = false;
+
+
+                AppIO.DebugLog($"System Error: {exMessage} in {curMethod}", false);
+
+                if (Program.CurrentApp.InCompile)
+                    Program.CurrentApp.JaxCompiler.WriteCompileError($"9999|System Error - {exMessage} - check log for more information");
+                else
+                    await JAXBase.UI.Dialogs.MessageBox.Show("System Error - check log for more information", "System Error", JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
+            }
         }
 
 
@@ -182,14 +205,24 @@ namespace JAXBase.Core
             {
                 // There is no ON ERROR command and no TRY/CATCH so we need
                 // to throw the error back to the caller and end all processing.
-                Program.CurrentApp.RuntimeFlag = false;
                 JAXErrors err = GetCurrentError();
-                await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
+
+                try
+                {
+                    MessageBoxResult aa = await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
+                }
+                catch (Exception ex)
+                {
+                    string aa = ex.Message;
+                    aa = aa.ToLower();
+                }
+                Program.CurrentApp.RuntimeFlag = false;
             }
         }
 
 
         /* ------------------------------------------------------------------------------------------*
+         * Error cache handling
          * ------------------------------------------------------------------------------------------*/
         public static void ClearErrors() { Program.CurrentApp.Errors.Clear(); }
         public static int ErrorCount() { return Program.CurrentApp.Errors.Count; }
