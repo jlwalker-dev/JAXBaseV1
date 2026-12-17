@@ -619,7 +619,7 @@ namespace JAXBase.Compiler
         }
 
 
-        private void WriteCompileError(string exMessage)
+        public void WriteCompileError(string exMessage)
         {
             // Write to ERR fle - HoldMe
             if (Program.CurrentApp.InCompile)
@@ -733,7 +733,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
                 result = string.Empty;
             }
 
@@ -923,7 +923,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
                 result = string.Empty;
             }
 
@@ -999,7 +999,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
                 result = string.Empty;
             }
 
@@ -1075,7 +1075,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
                 result = string.Empty;
             }
 
@@ -1558,7 +1558,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
             }
 
             return cmd;
@@ -1663,7 +1663,7 @@ namespace JAXBase.Compiler
             catch (Exception ex)
             {
                 WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
             }
 
             return sb.ToString().TrimEnd(AppClass.expParam) + AppClass.expEnd;
@@ -2624,8 +2624,17 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                WriteCompileError(ex.Message);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                
+                try
+                {
+                    WriteCompileError(ex.Message);
+                    AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
+                }
+                catch (Exception ex2)
+                {
+                    string aa = $"Error in {System.Reflection.MethodBase.GetCurrentMethod()!.Name} exception handling: {ex2.Message}";
+                    aa = aa.ToLower();
+                }
             }
 
             return code;

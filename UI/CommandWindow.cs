@@ -157,14 +157,14 @@ namespace JAXBase.UI
                     txt.Text += System.Environment.NewLine;
                     ResetCursor(txt);
 
-                    if (AppErrorHandling.ErrorCount() > 0)
-                    {
-                        var err = AppErrorHandling.GetCurrentError();
-                        var dialog = new AvErrorDialog();
-                        dialog.SetMessage(err.ErrorMessage);
-                        dialog.Title = $"Error {err.ErrorNo}";
-                        await dialog.ShowDialog(JAXApp.MainWindowInstance!);
-                    }
+                    //if (AppErrorHandling.ErrorCount() > 0)
+                    //{
+                    //    var err = AppErrorHandling.GetCurrentError();
+                    //    var dialog = new AvErrorDialog();
+                    //    dialog.SetMessage(err.ErrorMessage);
+                    //    dialog.Title = $"Error {err.ErrorNo}";
+                    //    await dialog.ShowDialog(JAXApp.MainWindowInstance!);
+                    //}
                 }
                 finally
                 {

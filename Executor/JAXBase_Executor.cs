@@ -359,7 +359,6 @@ namespace JAXBase.Executor
                         {
                             JAXErrors err = AppErrorHandling.GetCurrentError();
                             await JAXBase.UI.Dialogs.MessageBox.Show(err.ErrorMessage, string.Format("Error {0}", err.ErrorNo), JAXBase.UI.Dialogs.MessageBoxButtons.OK, JAXBase.UI.Dialogs.MessageBoxIcon.Error);
-
                         }
                     }
                 }
@@ -623,7 +622,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure, ex.Message);
+                AppErrorHandling.HandleException(Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure, ex.Message).Wait();
                 AppIO.DebugLog($"Error executing command {cmdString}: {ex.Message} in ExecuteCommand");
                 result = ex.Message;
             }
@@ -715,7 +714,7 @@ namespace JAXBase.Executor
             catch (Exception ex)
             {
                 // Something went wrong
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
             }
 
             return result;

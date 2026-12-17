@@ -1023,7 +1023,7 @@ namespace JAXBase.Core
             catch (Exception ex)
             {
                 AppIO.DebugLog("ERROR: Retrieving " + expr);
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result.TType = "X";
             }
 
@@ -1275,7 +1275,7 @@ namespace JAXBase.Core
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
                 objList = [];
             }
 
@@ -1338,7 +1338,7 @@ namespace JAXBase.Core
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             // Return the token
@@ -1368,8 +1368,8 @@ namespace JAXBase.Core
             result.Element.Value = "U";
 
 
-            try
-            {
+            //try
+            //{
                 // If anything was sent, process it
                 if (objList.Count > 0)
                 {
@@ -1518,11 +1518,11 @@ namespace JAXBase.Core
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
-            }
+            //}
+            //catch (Exception ex)
+            //{
+            //    await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+            //}
 
             // Return the token
             return result;

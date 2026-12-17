@@ -718,7 +718,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Store", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Store", ex.Message);
             }
 
             return "";
