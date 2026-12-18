@@ -260,7 +260,7 @@ namespace JAXBase.Executor
                                 Program.CurrentApp.InError = 0;
 
                                 // Compile the OnError code
-                                prgCode = Program.CurrentApp.JaxCompiler.CompileLine(Program.CurrentApp.OnErrorCommand, false);
+                                prgCode = await Program.CurrentApp.JaxCompiler.CompileLine(Program.CurrentApp.OnErrorCommand, false);
 
                                 // Execute the OnError code
                                 cmdResponse = await ExecuteCommand(prgCode);
@@ -498,19 +498,19 @@ namespace JAXBase.Executor
                         default:
                             result = cmdString.ToLower() switch
                             {
-                                "activate" => JAXBase_Executor_A.Activate(this, eCodes),
+                                "activate" => await JAXBase_Executor_A.Activate(this, eCodes),
                                 "add" => await JAXBase_Executor_A.Add(this, eCodes),            // Version 0.6
-                                "alter" => JAXBase_Executor_A.Alter(cmdRest),              // Version 0.6
+                                "alter" => await JAXBase_Executor_A.Alter(cmdRest),              // Version 0.6
                                 "aparameters" => await JAXBase_Executor_A.AParameters(this, eCodes),
                                 "append" => await JAXBase_Executor_A.Append(this, eCodes),
                                 "assert" => await JAXBase_Executor_A.Assert(this, eCodes),
-                                "begin" => JAXBase_Executor_B.Begin(cmdRest),              // Version 0.6
+                                "begin" => await JAXBase_Executor_B.Begin(cmdRest),              // Version 0.6
                                 "blank" => await JAXBase_Executor_B.Blank(eCodes),              // Version 0.8
                                 "browse" => await JAXBase_Executor_B.Browse(eCodes),            // Version 1
-                                "build" => JAXBase_Executor_B.Build(cmdRest),              // Version 1
+                                "build" => await JAXBase_Executor_B.Build(cmdRest),              // Version 1
                                 "cancel" => await JAXBase_Executor_C.Cancel(eCodes),
                                 "calculate" => await JAXBase_Executor_C.Calculate(eCodes),
-                                "case" => JAXBase_Executor_C.Case(eCodes),
+                                "case" => await JAXBase_Executor_C.Case(eCodes),
                                 "catch" => await JAXBase_Executor_C.Catch(eCodes),
                                 "cd" => await JAXBase_Executor_C.CD(eCodes),
                                 "clear" => await JAXBase_Executor_C.Clear(eCodes),
@@ -520,8 +520,8 @@ namespace JAXBase.Executor
                                 "copy" => await JAXBase_Executor_C.Copy(eCodes),                // Version 1
                                 "count" => await JAXBase_Executor_C.Count(eCodes),              // Version 1
                                 "create" => await JAXBase_Executor_C.Create(eCodes),      // Version 1
-                                "debug" => JAXBase_Executor_D.Debug(cmdRest),              // Version 1
-                                "debugout" => JAXBase_Executor_D.DebugOut(cmdRest),        // Version 1
+                                "debug" => await JAXBase_Executor_D.Debug(cmdRest),              // Version 1
+                                "debugout" => await JAXBase_Executor_D.DebugOut(cmdRest),        // Version 1
                                 "define" => await JAXBase_Executor_D.Define(cmdRest),            // Version 1
                                 "delete" => await JAXBase_Executor_D.Delete(eCodes),            // Version 1
                                 "dimension" => await JAXBase_Executor_D.Dimension(eCodes),
@@ -529,51 +529,51 @@ namespace JAXBase.Executor
                                 "do" => await JAXBase_Executor_D.Do(eCodes),              // Version 1
                                 "dodefault" => JAXBase_Executor_D.DoDefault(eCodes),
                                 "doevents" => await JAXBase_Executor_D.DoEvents(cmdRest),        // Version 1
-                                "drop" => JAXBase_Executor_D.Drop(cmdRest),                // Version 1
+                                "drop" => await JAXBase_Executor_D.Drop(cmdRest),                // Version 1
                                 "edit" => await JAXBase_Executor_E.Edit(eCodes),          // Version 1
-                                "else" => JAXBase_Executor_E.Else(this, eCodes),
-                                "elseif" => JAXBase_Executor_E.Else(this, eCodes),              // Same action as else
-                                "end" => JAXBase_Executor_E.End(this, eCodes),
-                                "endcase" => JAXBase_Executor_E.EndCase(this, eCodes),
+                                "else" => await JAXBase_Executor_E.Else(this, eCodes),
+                                "elseif" => await JAXBase_Executor_E.Else(this, eCodes),              // Same action as else
+                                "end" => await JAXBase_Executor_E.End(this, eCodes),
+                                "endcase" => await JAXBase_Executor_E.EndCase(this, eCodes),
                                 "enddefine" => await JAXBase_Executor_E.EndDefine(cmdRest),      // Version 1
-                                "enddo" => JAXBase_Executor_E.EndDo(this, eCodes),
-                                "endfor" => JAXBase_Executor_E.EndFor(this, eCodes),
-                                "endif" => JAXBase_Executor_E.EndIf(this, eCodes),
-                                "endprocedure" => JAXBase_Executor_E.EndProcedure(this, eCodes),
-                                "endscan" => JAXBase_Executor_E.EndScan(this, eCodes),
-                                "endtext" => JAXBase_Executor_E.EndText(this, eCodes),          // Version 1
-                                "endtry" => JAXBase_Executor_E.EndTry(eCodes),
-                                "endwith" => JAXBase_Executor_E.EndWith(this, eCodes),
+                                "enddo" => await JAXBase_Executor_E.EndDo(this, eCodes),
+                                "endfor" => await JAXBase_Executor_E.EndFor(this, eCodes),
+                                "endif" => await JAXBase_Executor_E.EndIf(this, eCodes),
+                                "endprocedure" => await JAXBase_Executor_E.EndProcedure(this, eCodes),
+                                "endscan" => await JAXBase_Executor_E.EndScan(this, eCodes),
+                                "endtext" => await JAXBase_Executor_E.EndText(this, eCodes),          // Version 1
+                                "endtry" => await JAXBase_Executor_E.EndTry(eCodes),
+                                "endwith" => await JAXBase_Executor_E.EndWith(this, eCodes),
                                 "error" => await JAXBase_Executor_E.ErrorCall(eCodes),                                        // Version 1
-                                "exit" => JAXBase_Executor_E.Exit(this, eCodes),
-                                "external" => JAXBase_Executor_E.External(this, eCodes),        // Version 1
-                                "finally" => JAXBase_Executor_F.Finally(eCodes),
+                                "exit" => await JAXBase_Executor_E.Exit(this, eCodes),
+                                "external" => await JAXBase_Executor_E.External(this, eCodes),        // Version 1
+                                "finally" => await JAXBase_Executor_F.Finally(eCodes),
                                 "for" => await JAXBase_Executor_F.For(eCodes),
-                                "foreach" => JAXBase_Executor_F.ForEach(this, eCodes),          // Version 1
+                                "foreach" => await JAXBase_Executor_F.ForEach(this, eCodes),          // Version 1
                                 "gather" => await JAXBase_Executor_G.Gather(eCodes),            // Version 0.8
-                                "getexp" => JAXBase_Executor_G.GetExpr(cmdRest),           // Version 1
+                                "getexp" => await JAXBase_Executor_G.GetExpr(cmdRest),           // Version 1
                                 "goto" => await JAXBase_Executor_G.Goto(eCodes),
-                                "help" => JAXBase_Executor_H.Help(this, eCodes),
+                                "help" => await JAXBase_Executor_H.Help(this, eCodes),
                                 "if" => await JAXBase_Executor_I.If(eCodes),
-                                "import" => JAXBase_Executor_I.Import(cmdRest),            // Version 2
+                                "import" => await JAXBase_Executor_I.Import(cmdRest),            // Version 2
                                 "index" => await JAXBase_Executor_I.Index(eCodes),
                                 "insert" => await JAXBase_Executor_I.Insert(eCodes),
-                                "keyboard" => JAXBase_Executor_K.Keyboard(this, eCodes),        // Version 1
+                                "keyboard" => await JAXBase_Executor_K.Keyboard(this, eCodes),        // Version 1
                                 "list" => await JAXBase_Executor_D.Display(eCodes, false),                // Version 1
                                 "local" => await JAXBase_Executor_L.Local(eCodes),
                                 "locate" => await JAXBase_Executor_L.Locate(eCodes),
-                                "loop" => JAXBase_Executor_L.Loop(eCodes),
+                                "loop" => await JAXBase_Executor_L.Loop(eCodes),
                                 "lparameters" => await JAXBase_Executor_L.LParameters(this, eCodes),
-                                "lprocedure" => JAXBase_Executor_L.LProcedure(cmdRest),
+                                "lprocedure" => await JAXBase_Executor_L.LProcedure(cmdRest),
                                 "md" => await JAXBase_Executor_M.MD(eCodes),
                                 "modify" => await JAXBase_Executor_M.Modify(eCodes),      // Version 1
-                                "mouse" => JAXBase_Executor_M.Mouse(cmdRest),              // Version 1
-                                "on" => JAXBase_Executor_O.On(eCodes),                          // Version 1
-                                "open" => JAXBase_Executor_O.Open(cmdRest),                // Version 0.6
-                                "otherwise" => JAXBase_Executor_O.Otherwise(eCodes),
+                                "mouse" => await JAXBase_Executor_M.Mouse(cmdRest),              // Version 1
+                                "on" => await JAXBase_Executor_O.On(eCodes),                          // Version 1
+                                "open" => await JAXBase_Executor_O.Open(cmdRest),                // Version 0.6
+                                "otherwise" => await JAXBase_Executor_O.Otherwise(eCodes),
                                 "pack" => await JAXBase_Executor_P.Pack(eCodes),
                                 "parameters" => await JAXBase_Executor_P.Parameters(this, eCodes),
-                                "play" => JAXBase_Executor_P.Play(cmdRest),                // Version 1
+                                "play" => await JAXBase_Executor_P.Play(cmdRest),                // Version 1
                                 "private" => await JAXBase_Executor_P.Private(eCodes),
                                 "procedure" => string.Empty,
                                 "public" => await JAXBase_Executor_P.Public(eCodes),
@@ -587,25 +587,25 @@ namespace JAXBase.Executor
                                 "remove" => JAXBase_Executor_R.Remove(cmdRest),            // Version 1
                                 "rename" => await JAXBase_Executor_R.Rename(eCodes),      // Version 1
                                 "replace" => await JAXBase_Executor_R.Replace(eCodes),    // Version 0.4/0.6
-                                "restore" => JAXBase_Executor_R.Restore(cmdRest),          // Version 1
-                                "resume" => JAXBase_Executor_R.Resume(cmdRest),            // Version 1
-                                "retry" => JAXBase_Executor_R.Retry(cmdRest),              // Version 1
+                                "restore" => await JAXBase_Executor_R.Restore(cmdRest),          // Version 1
+                                "resume" => await JAXBase_Executor_R.Resume(cmdRest),            // Version 1
+                                "retry" => await JAXBase_Executor_R.Retry(cmdRest),              // Version 1
                                 "return" => await JAXBase_Executor_R.Return(eCodes),
-                                "save" => JAXBase_Executor_S.Save(eCodes),                // Version 1
+                                "save" => await JAXBase_Executor_S.Save(eCodes),                // Version 1
                                 "scan" => await JAXBase_Executor_S.Scan(eCodes),
                                 "scatter" => await JAXBase_Executor_S.Scatter(eCodes),          // Version 0.8
                                 "seek" => await JAXBase_Executor_S.Seek(cmdRest),                // Version 0.6
                                 "select" => await JAXBase_Executor_S.Select(eCodes),
                                 "set" => await JAXBase_Executor_Settings.Settings(eCodes),
                                 "skip" => await JAXBase_Executor_S.Skip(eCodes),
-                                "sort" => JAXBase_Executor_S.Sort(eCodes),                // Version 1
+                                "sort" => await JAXBase_Executor_S.Sort(eCodes),                // Version 1
                                 "store" => await JAXBase_Executor_S.Store(eCodes),
-                                "suspend" => JAXBase_Executor_S.Suspend(cmdRest),          // Version 1
+                                "suspend" => await JAXBase_Executor_S.Suspend(cmdRest),          // Version 1
                                 "text" => await JAXBase_Executor_T.Text(eCodes),                // Version 1
                                 "throw" => await JAXBase_Executor_T.Throw(eCodes),              // Version 1
-                                "try" => JAXBase_Executor_T.Try(eCodes),
-                                "unlock" => JAXBase_Executor_U.Unlock(cmdRest),            // Version 0.8
-                                "unpdate" => JAXBase_Executor_U.Update(cmdRest),           // Version 1
+                                "try" => await JAXBase_Executor_T.Try(eCodes),
+                                "unlock" => await JAXBase_Executor_U.Unlock(cmdRest),            // Version 0.8
+                                "unpdate" => await JAXBase_Executor_U.Update(cmdRest),           // Version 1
                                 "until" => await JAXBase_Executor_U.Until(eCodes),
                                 "use" => await JAXBase_Executor_U.Use(eCodes),                  // Version 0.6/0.8/1
                                 "wait" => await JAXBase_Executor_W.Wait(eCodes),                // Version 1
@@ -622,7 +622,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure, ex.Message).Wait();
+                await AppErrorHandling.HandleException(Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure, ex.Message);
                 AppIO.DebugLog($"Error executing command {cmdString}: {ex.Message} in ExecuteCommand");
                 result = ex.Message;
             }

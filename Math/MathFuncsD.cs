@@ -274,9 +274,9 @@ namespace JAXBase.Math
                     if (stype1.Equals("C"))
                     {
                         Program.CurrentApp.ReturnValue.Element.Value = false;
-                        string ccode = Program.CurrentApp.JaxCompiler.CompileBlock(string1, false, out int errCount);
+                        string ccode = await Program.CurrentApp.JaxCompiler.CompileBlock(string1, false);
 
-                        if (errCount == 0)
+                        if (Program.CurrentApp.InCompileErrorCount == 0)
                         {
                             Program.CurrentApp.ReturnValue.Element.Value = true;
                             await Program.CurrentApp.JaxExecutor.ExecuteBlock(ccode);

@@ -10,7 +10,7 @@ namespace JAXBase.Executor
          * Add to the ProcMap of this applevel
          * 
          */
-        public static string ProcMap(AppClass app, string cmdRest)
+        public static async Task<string> ProcMap(AppClass app, string cmdRest)
         {
             string result = string.Empty;
 
@@ -19,7 +19,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

@@ -10,7 +10,7 @@ namespace JAXBase.Executor
          *  NODEFAULT
          *  
          */
-        public static string NoDefault(AppClass app, string cmdLine)
+        public static async Task<string> NoDefault(AppClass app, string cmdLine)
         {
             AppErrorHandling.ClearErrors();
             string result = string.Empty;
@@ -22,7 +22,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

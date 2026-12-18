@@ -12,7 +12,7 @@ namespace JAXBase.Executor
          * UNLOCK [RECORD nRecordNumber] [IN nWorkArea | cTableAlias] [ALL]
          * 
          */
-        public static string Unlock(string cmdLine)
+        public static async Task<string> Unlock(string cmdLine)
         {
             string result = string.Empty;
             AppErrorHandling.ClearErrors();
@@ -22,7 +22,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
             return result;
@@ -66,7 +66,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
             return result;
@@ -82,7 +82,7 @@ namespace JAXBase.Executor
          * UPDATE with no where sends to REPLACE
          * 
          */
-        public static string Update(string cmdLine)
+        public static async Task<string> Update(string cmdLine)
         {
             string result = string.Empty;
             AppErrorHandling.ClearErrors();
@@ -91,7 +91,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
             return result;
@@ -259,7 +259,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
 

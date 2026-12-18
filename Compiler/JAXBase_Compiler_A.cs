@@ -10,7 +10,7 @@ namespace JAXBase.Compiler
          * 
          * CONSOLE/name/AT/MenuExpr/flags
          */
-        public static string Activate(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Activate(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -37,7 +37,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -56,7 +56,7 @@ namespace JAXBase.Compiler
          * 
          * 
          */
-        public static string Add(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Add(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -71,18 +71,18 @@ namespace JAXBase.Compiler
                     addCmd = cmdPart;
 
                 if (addCmd.Equals("class", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["object"], "XX0,AS1,WT0,FG1", ["protected", "noinit"]);
+                    result = await jbc.Key_Parser(cmdRest, ["object"], "XX0,AS1,WT0,FG1", ["protected", "noinit"]);
                 else if (addCmd.Equals("object", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["class"], "XX0,OF0,TO3,FG1", ["overwrite"]);
+                    result = await jbc.Key_Parser(cmdRest, ["class"], "XX0,OF0,TO3,FG1", ["overwrite"]);
                 else if (addCmd.Equals("table", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["table"], "XX0,NM0,FG1", []);
+                    result = await jbc.Key_Parser(cmdRest, ["table"], "XX0,NM0,FG1", []);
                 else
                     throw new Exception(string.Format("1999||Unknown add type {0}", addCmd));
 
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -97,7 +97,7 @@ namespace JAXBase.Compiler
          * SQL ALTER
          *      
          */
-        public static string Alter(string cmdRest)
+        public static async Task<string> Alter(string cmdRest)
         {
             string result = string.Empty;
 
@@ -106,7 +106,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message).Wait();
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -131,7 +131,7 @@ namespace JAXBase.Compiler
          * TypeName / name / FROM / IN / FOR / AS / TYPE / DATA / CLASS / SHEET / FIELDS / FLAGS
          * 
          */
-        public static string Append(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Append(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -146,9 +146,9 @@ namespace JAXBase.Compiler
                     addCmd = cmdPart;
 
                 if (addCmd.Length == 0)
-                    result = jbc.StrictBreak(cmdRest, "FV1,SC0,FR0,WH0,NM0,TM0,TT0", ["noappend", "nodelete", "nomodify"], string.Empty);
+                    result = await jbc.StrictBreak(cmdRest, "FV1,SC0,FR0,WH0,NM0,TM0,TT0", ["noappend", "nodelete", "nomodify"], string.Empty);
                 else if (addCmd.Equals("blank", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["Blank"], "FR0,IN0,SS0", ["nomenu"]);
+                    result = await jbc.Key_Parser(cmdRest, ["Blank"], "FR0,IN0,SS0", ["nomenu"]);
                 else if (addCmd.Equals("from", StringComparison.OrdinalIgnoreCase))
                 {
                     if (cmdRest.Contains(" array ", StringComparison.OrdinalIgnoreCase))
@@ -159,11 +159,11 @@ namespace JAXBase.Compiler
                         result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "F" + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "FM0,FR0,AS0,TY2,DA1,SH0,FV1,FG1", []);
                 }
                 else if (addCmd.Equals("general", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["General"], "XX0,FM1,DA0,CL0,FG1", ["link"]);
+                    result = await jbc.Key_Parser(cmdRest, ["General"], "XX0,FM1,DA0,CL0,FG1", ["link"]);
                 else if (addCmd.Equals("memo", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["Memo"], "XX0,FM0,AS0,FG1", ["overwrite"]);
+                    result = await jbc.Key_Parser(cmdRest, ["Memo"], "XX0,FM0,AS0,FG1", ["overwrite"]);
                 else if (addCmd.Equals("procedures", StringComparison.OrdinalIgnoreCase))
-                    result = jbc.Key_Parser(cmdRest, ["Procedures"], "FM1,AS0,FG1", ["overwrite"]);
+                    result = await jbc.Key_Parser(cmdRest, ["Procedures"], "FM1,AS0,FG1", ["overwrite"]);
                 else
                     throw new Exception(string.Format("1999||Unknown add type {0}", addCmd));
             }

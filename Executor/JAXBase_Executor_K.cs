@@ -10,7 +10,7 @@ namespace JAXBase.Executor
          * 
          * 
          */
-        public static string Keyboard(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> Keyboard(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -19,7 +19,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

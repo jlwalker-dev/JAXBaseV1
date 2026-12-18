@@ -154,7 +154,7 @@ namespace JAXBase.Compiler
          * XF0 - Path template
          * 
          * -----------------------------------------------------------------------------------------*/
-        private string ParseRest(string cmd, string cmdRest)
+        private async Task<string> ParseRest(string cmd, string cmdRest)
         {
             if (string.IsNullOrWhiteSpace(toCmd))
             {
@@ -163,6 +163,26 @@ namespace JAXBase.Compiler
                 textCmd = Program.CurrentApp.ActiveLanguagePack.RevCommandParts.TryGetValue("text", out t) ? t : "text";
             }
 
+            if (cmdRest.Contains('\t'))
+            {
+                // Need to see if tab is in a quote and if not,
+                // replace it with a space to avoid problems with parsing
+                for(int i=0; i < cmdRest.Length; i++)
+                {
+                    if ("'\"[".Contains(cmdRest[i]))
+                    {
+                        // Found a beginning quote token, look for the end of it
+                        int j = cmdRest[i]=='[' ? cmdRest.IndexOf(']', i + 1) : cmdRest.IndexOf(cmdRest[i], i + 1);
+                        if (j == -1)
+                            break;      // No end quote, just stop looking
+                        i = j;      // Move to the end of the quote and continue looking
+                    }
+                    else if (cmdRest[i] == '\t')
+                    {
+                        cmdRest = cmdRest[..i] + ' ' + cmdRest.Substring(i + 1);
+                    }
+                }
+            }
 
             //Function and EndFunction are the same as Procedure and EndProcedure
             switch (cmd.ToLower())
@@ -181,134 +201,134 @@ namespace JAXBase.Compiler
 
             string result = cmd.ToLower() switch
             {
-                "activate" => JAXBase_Compiler_A.Activate(this, cmdRest),
-                "add" => JAXBase_Compiler_A.Add(this, cmdRest),
-                "alter" => JAXBase_Compiler_A.Alter(cmdRest),
-                "aparameters" => Generic_Parser(cmdRest, "XX7", []),
-                "append" => JAXBase_Compiler_A.Append(this, cmdRest),
-                "assert" => Generic_Parser(cmdRest, "XX*,MS0,TO8", ["nodialog"]),
-                "average" => Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", ["nooptimize"]),
-                "begin" => Generic_Parser(cmdRest, string.Empty, ["transaction"]),
-                "blank" => Generic_Parser(cmdRest, "FV1,SC0,FR0,WL0,IN0", ["default", "autoinc"]),
-                "browse" => Generic_Parser(cmdRest, "FV1,SC0,FR0", ["noappend", "nodelete", "noshow", "nowait"]),
+                "activate" => await JAXBase_Compiler_A.Activate(this, cmdRest),
+                "add" => await JAXBase_Compiler_A.Add(this, cmdRest),
+                "alter" => await JAXBase_Compiler_A.Alter(cmdRest),
+                "aparameters" => await Generic_Parser(cmdRest, "XX7", []),
+                "append" => await JAXBase_Compiler_A.Append(this, cmdRest),
+                "assert" => await Generic_Parser(cmdRest, "XX*,MS0,TO8", ["nodialog"]),
+                "average" => await Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", ["nooptimize"]),
+                "begin" => await Generic_Parser(cmdRest, string.Empty, ["transaction"]),
+                "blank" => await Generic_Parser(cmdRest, "FV1,SC0,FR0,WL0,IN0", ["default", "autoinc"]),
+                "browse" => await Generic_Parser(cmdRest, "FV1,SC0,FR0", ["noappend", "nodelete", "noshow", "nowait"]),
                 "build" => throw new Exception("1999|BUILD"),
-                "calculate" => Generic_Parser(cmdRest, "XX1,SC0,FR0,WL0,TO1", []),
+                "calculate" => await Generic_Parser(cmdRest, "XX1,SC0,FR0,WL0,TO1", []),
                 "cancel" => string.Empty,
-                "cd" => Generic_Parser(cmdRest, "XF0", []),
-                "case" => Struct_Parser(cmdRest, "CS", "XX*", []),
-                "catch" => Struct_Parser(cmdRest, "TC", "TO0,WH0", []),
-                "clear" => JAXBase_Compiler_C.Clear(this, cmdRest),
-                "close" => Key_Parser(cmdRest, ["Alternate", "Database", "dEbugger", "Format", "Index", "Memo", "Procedure", "Table", ""], "XX0", ["all"]),
-                "compile" => Key_Parser(cmdRest, ["Form", "Classlib", "Label", "Report", "Program", string.Empty], "XX:,CP0", ["all", "encrypt", "nodebug"]),
+                "cd" => await Generic_Parser(cmdRest, "XF0", []),
+                "case" => await Struct_Parser(cmdRest, "CS", "XX*", []),
+                "catch" => await Struct_Parser(cmdRest, "TC", "TO0,WH0", []),
+                "clear" => await JAXBase_Compiler_C.Clear(this, cmdRest),
+                "close" => await Key_Parser(cmdRest, ["Alternate", "Database", "dEbugger", "Format", "Index", "Memo", "Procedure", "Table", ""], "XX0", ["all"]),
+                "compile" => await Key_Parser(cmdRest, ["Form", "Classlib", "Label", "Report", "Program", string.Empty], "XX:,CP0", ["all", "encrypt", "nodebug"]),
                 "continue" => string.Empty,
-                "copy" => JAXBase_Compiler_C.Copy(this, cmdRest),
-                "count" => Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", ["nooptimize"]),
-                "create" => JAXBase_Compiler_C.Create(this, cmdRest),
+                "copy" => await JAXBase_Compiler_C.Copy(this, cmdRest),
+                "count" => await Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", ["nooptimize"]),
+                "create" => await JAXBase_Compiler_C.Create(this, cmdRest),
                 "debug" => string.Empty,
-                "debugout" => Generic_Parser(cmdRest, "XX3", []),
-                "define" => JAXBase_Compiler_D.Define(this, cmdRest),
-                "delete" => JAXBase_Compiler_D.Delete(this, cmdRest),
-                "dimension" => Generic_Parser(cmdRest, "XX5", []),
-                "directory" => Generic_Parser(cmdRest, "XX:,TO5", []),
-                "display" => JAXBase_Compiler_D.Display(this, cmdRest),
-                "do" => JAXBase_Compiler_D.Do(this, cmdRest),
-                "doevents" => Generic_Parser(cmdRest, string.Empty, ["force"]),
+                "debugout" => await Generic_Parser(cmdRest, "XX3", []),
+                "define" => await JAXBase_Compiler_D.Define(this, cmdRest),
+                "delete" => await JAXBase_Compiler_D.Delete(this, cmdRest),
+                "dimension" => await Generic_Parser(cmdRest, "XX5", []),
+                "directory" => await Generic_Parser(cmdRest, "XX:,TO5", []),
+                "display" => await JAXBase_Compiler_D.Display(this, cmdRest),
+                "do" => await JAXBase_Compiler_D.Do(this, cmdRest),
+                "doevents" => await Generic_Parser(cmdRest, string.Empty, ["force"]),
                 "dodefault" => string.Empty,
-                "drop" => Key_Parser(cmdRest, ["Table", "View"], "XX0", []),
-                "edit" => StrictBreak(cmdRest, "FV1,SC0,FR0,WH0,NM0,TM0,TT0", ["noappend", "nodelete", "nomodify"], string.Empty),
-                "eject" => Generic_Parser(cmdRest, string.Empty, ["page"]),
-                "else" => Struct_Parser(cmdRest, "IL", string.Empty, []),
-                "elseif" => Struct_Parser(cmdRest, "IS", string.Empty, []),
-                "endcase" => Struct_Parser(cmdRest, "CE", string.Empty, []),
+                "drop" => await Key_Parser(cmdRest, ["Table", "View"], "XX0", []),
+                "edit" => await StrictBreak(cmdRest, "FV1,SC0,FR0,WH0,NM0,TM0,TT0", ["noappend", "nodelete", "nomodify"], string.Empty),
+                "eject" => await Generic_Parser(cmdRest, string.Empty, ["page"]),
+                "else" => await Struct_Parser(cmdRest, "IL", string.Empty, []),
+                "elseif" => await Struct_Parser(cmdRest, "IS", string.Empty, []),
+                "endcase" => await Struct_Parser(cmdRest, "CE", string.Empty, []),
                 "enddefine" => string.Empty,
-                "enddo" => Struct_Parser(cmdRest, "WE", string.Empty, []),
-                "endfor" => Struct_Parser(cmdRest, "FE", string.Empty, []),
-                "endif" => Struct_Parser(cmdRest, "IE", string.Empty, []),
+                "enddo" => await Struct_Parser(cmdRest, "WE", string.Empty, []),
+                "endfor" => await Struct_Parser(cmdRest, "FE", string.Empty, []),
+                "endif" => await Struct_Parser(cmdRest, "IE", string.Empty, []),
                 "endprocedure" => string.Empty,
-                "endscan" => Struct_Parser(cmdRest, "SE", string.Empty, []),
+                "endscan" => await Struct_Parser(cmdRest, "SE", string.Empty, []),
                 "endtext" => string.Empty,
                 "endtransaction" => string.Empty,
-                "endtry" => Struct_Parser(cmdRest, "TE", string.Empty, []),
-                "endwith" => Struct_Parser(cmdRest, "HE", string.Empty, []),
-                "erase" => Generic_Parser(cmdRest, "XX0", ["recycle"]),
-                "error" => Generic_Parser(cmdRest, "XX3", []),
+                "endtry" => await Struct_Parser(cmdRest, "TE", string.Empty, []),
+                "endwith" => await Struct_Parser(cmdRest, "HE", string.Empty, []),
+                "erase" => await Generic_Parser(cmdRest, "XX0", ["recycle"]),
+                "error" => await Generic_Parser(cmdRest, "XX3", []),
                 "exit" => string.Empty,
-                "export" => Generic_Parser(cmdRest, "TO3,DB0,NM0,SH0,FR0,AS0", ["type|", "calc|xlsx|tab|csv|sdf"]),
-                "external" => Key_Parser(cmdRest, ["Array", "Class", "File", "fOrm", "Label", "lIbrary", "Menu", "Procedure", "Query", "Report", "Screen", "Table"], "XX0", []),
-                "finally" => Struct_Parser(cmdRest, "TF", string.Empty, []),
-                "for" => Struct_Parser(cmdRest, "FR", "XX!,FR1,TO4,ST0", []),
-                "foreach" => Struct_Parser(cmdRest, "EA", "XX7,AS0,OF0,IN0", []),
-                "gather" => Generic_Parser(cmdRest, "FM1,FV3", ["memo", "blank", "default"]),
-                "getexpr" => Generic_Parser(cmdRest, "XX*,TO1,TY0,MS0,DF0", []),
-                "goto" => Generic_Parser(cmdRest, "XX2,IN0,SS0", []),
-                "help" => Generic_Parser(cmdRest, "XX*", []),
-                "if" => Struct_Parser(cmdRest, "IF", "XX$", []),
-                "import" => Generic_Parser(cmdRest, "FM0,DB1,NM0,AS0", ["type|", "calc|xlsx|tab|csv|sdf"]),
-                "index" => StrictBreak(cmdRest, "ON*,TO3,CO0,FR*", ["ascending|descending", "unique|candidate", "nocase"], "ON*,TO3"),
-                "insert" => JAXBase_Compiler_I.Insert(this, cmdRest),
-                "keyboard" => Generic_Parser(cmdRest, "XX0", ["plain", "clear"]),
-                "list" => JAXBase_Compiler_D.Display(this, cmdRest),
-                "local" => Generic_Parser(cmdRest, "XX8", []),
-                "locate" => StrictBreak(cmdRest, "FR0,SC0,WH0,IN0,SS0", ["nooptimize"], string.Empty),
+                "export" => await Generic_Parser(cmdRest, "TO3,DB0,NM0,SH0,FR0,AS0", ["type|", "calc|xlsx|tab|csv|sdf"]),
+                "external" => await Key_Parser(cmdRest, ["Array", "Class", "File", "fOrm", "Label", "lIbrary", "Menu", "Procedure", "Query", "Report", "Screen", "Table"], "XX0", []),
+                "finally" => await Struct_Parser(cmdRest, "TF", string.Empty, []),
+                "for" => await Struct_Parser(cmdRest, "FR", "XX!,FR1,TO4,ST0", []),
+                "foreach" => await Struct_Parser(cmdRest, "EA", "XX7,AS0,OF0,IN0", []),
+                "gather" => await Generic_Parser(cmdRest, "FM1,FV3", ["memo", "blank", "default"]),
+                "getexpr" => await Generic_Parser(cmdRest, "XX*,TO1,TY0,MS0,DF0", []),
+                "goto" => await Generic_Parser(cmdRest, "XX2,IN0,SS0", []),
+                "help" => await Generic_Parser(cmdRest, "XX*", []),
+                "if" => await Struct_Parser(cmdRest, "IF", "XX$", []),
+                "import" => await Generic_Parser(cmdRest, "FM0,DB1,NM0,AS0", ["type|", "calc|xlsx|tab|csv|sdf"]),
+                "index" => await StrictBreak(cmdRest, "ON*,TO3,CO0,FR*", ["ascending|descending", "unique|candidate", "nocase"], "ON*,TO3"),
+                "insert" => await JAXBase_Compiler_I.Insert(this, cmdRest),
+                "keyboard" => await Generic_Parser(cmdRest, "XX0", ["plain", "clear"]),
+                "list" => await JAXBase_Compiler_D.Display(this, cmdRest),
+                "local" => await Generic_Parser(cmdRest, "XX8", []),
+                "locate" => await StrictBreak(cmdRest, "FR0,SC0,WH0,IN0,SS0", ["nooptimize"], string.Empty),
                 "loop" => string.Empty,
-                "lparameters" => Generic_Parser(cmdRest, "XX8", []),
+                "lparameters" => await Generic_Parser(cmdRest, "XX8", []),
                 "lprocedure" => string.Empty,
-                "md" => Generic_Parser(cmdRest, "XX0", []),
-                "modify" => JAXBase_Compiler_M.Modify(this, cmdRest),
-                "mouse" => Key_Parser(cmdRest, ["Click", "Dblclick"], "AT0,DG0,WI1", ["pixels", "left", "middle", "right", "shift", "control", "alt"]),
+                "md" => await Generic_Parser(cmdRest, "XX0", []),
+                "modify" => await JAXBase_Compiler_M.Modify(this, cmdRest),
+                "mouse" => await Key_Parser(cmdRest, ["Click", "Dblclick"], "AT0,DG0,WI1", ["pixels", "left", "middle", "right", "shift", "control", "alt"]),
                 "nodefault" => string.Empty,
                 "on" => ON_Parser(cmdRest).TrimStart(AppClass.expByte).TrimEnd(AppClass.expEnd),    // need to remove bytes as it's part of a command, not a command of it's own.
-                "open" => Key_Parser(cmdRest, ["Database"], "XX0", ["exclusive", "shared", "noupdate", "validate"]),
-                "otherwise" => Struct_Parser(cmdRest, "CO", string.Empty, []),
-                "pack" => Generic_Parser(cmdRest, "IN0", ["memo", "dbf"]),
-                "parameters" => Generic_Parser(cmdRest, "XX8", []),
-                "play" => Key_Parser(cmdRest, ["Macro"], "XX0,TI1", []),
-                "private" => Generic_Parser(cmdRest, "XX8", []),
-                "procedure" => Generic_Parser(cmdRest, "XX9", []),
-                "protected" => Generic_Parser(cmdRest, "XX0", []),
-                "public" => Generic_Parser(cmdRest, "XX8", []),
+                "open" => await Key_Parser(cmdRest, ["Database"], "XX0", ["exclusive", "shared", "noupdate", "validate"]),
+                "otherwise" => await Struct_Parser(cmdRest, "CO", string.Empty, []),
+                "pack" => await Generic_Parser(cmdRest, "IN0", ["memo", "dbf"]),
+                "parameters" => await Generic_Parser(cmdRest, "XX8", []),
+                "play" => await Key_Parser(cmdRest, ["Macro"], "XX0,TI1", []),
+                "private" => await Generic_Parser(cmdRest, "XX8", []),
+                "procedure" => await Generic_Parser(cmdRest, "XX9", []),
+                "protected" => await Generic_Parser(cmdRest, "XX0", []),
+                "public" => await Generic_Parser(cmdRest, "XX8", []),
                 "quit" => string.Empty,
-                "rd" => Generic_Parser(cmdRest, "XX0", []),
-                "read" => Generic_Parser(cmdRest, string.Empty, ["events"]),
-                "recall" => Generic_Parser(cmdRest, "SC0,FR0,WH0,IN0", ["nooptimize"]),
-                "register" => Key_Parser(cmdRest, ["", "Image", "Sound", "Video"], "XX*,AS0", []),
+                "rd" => await Generic_Parser(cmdRest, "XX0", []),
+                "read" => await Generic_Parser(cmdRest, string.Empty, ["events"]),
+                "recall" => await Generic_Parser(cmdRest, "SC0,FR0,WH0,IN0", ["nooptimize"]),
+                "register" => await Key_Parser(cmdRest, ["", "Image", "Sound", "Video"], "XX*,AS0", []),
                 "reindex" => string.Empty,
-                "release" => Key_Parser(cmdRest, ["", "Classlib", "coNsole", "Procedure"], "XX7", ["all"]),
-                "rename" => JAXBase_Compiler_R.Rename(this, cmdRest),
-                "remove" => Key_Parser(cmdRest, ["Classlib", "Table"], "XX0,OF0", ["all"]),
-                "replace" => JAXBase_Compiler_R.Replace(this, cmdRest),
-                "restore" => Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
+                "release" => await Key_Parser(cmdRest, ["", "Classlib", "coNsole", "Procedure"], "XX7", ["all"]),
+                "rename" => await JAXBase_Compiler_R.Rename(this, cmdRest),
+                "remove" => await Key_Parser(cmdRest, ["Classlib", "Table"], "XX0,OF0", ["all"]),
+                "replace" => await JAXBase_Compiler_R.Replace(this, cmdRest),
+                "restore" => await Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
                 "resume" => string.Empty,
                 "retry" => string.Empty,
-                "return" => Generic_Parser(cmdRest, "XX*,TO3", []),
+                "return" => await Generic_Parser(cmdRest, "XX*,TO3", []),
                 "rollback" => string.Empty,
-                "run" => Generic_Parser(cmdRest, "XX9", ["/N", "/M"]),
-                "save" => Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
-                "scan" => Struct_Parser(cmdRest, "SC", "SC0,FR0,WH0", ["nooptimize"]),
-                "scatter" => Generic_Parser(cmdRest, "FV3,TO6", ["memo", "blank", "default"]),
-                "seek" => Generic_Parser(cmdRest, "XX*,OR0,IN0,SS0", ["ascending|descending"]),
-                "select" => JAXBase_Compiler_S.Select(this, cmdRest),
-                "set" => Key_Parser(cmdRest, JAXLanguageLists.SetCommands, "XX0,SI0,IN0,SS0,AT0,TO3,WT2", []),
-                "skip" => Generic_Parser(cmdRest, "XX*,IN0,SS0", []),
-                "sort" => JAXBase_Compiler_S.Sort(this, cmdRest),
+                "run" => await Generic_Parser(cmdRest, "XX9", ["/N", "/M"]),
+                "save" => await Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
+                "scan" => await Struct_Parser(cmdRest, "SC", "SC0,FR0,WH0", ["nooptimize"]),
+                "scatter" => await Generic_Parser(cmdRest, "FV3,TO6", ["memo", "blank", "default"]),
+                "seek" => await Generic_Parser(cmdRest, "XX*,OR0,IN0,SS0", ["ascending|descending"]),
+                "select" => await JAXBase_Compiler_S.Select(this, cmdRest),
+                "set" => await Key_Parser(cmdRest, JAXLanguageLists.SetCommands, "XX0,SI0,IN0,SS0,AT0,TO3,WT2", []),
+                "skip" => await Generic_Parser(cmdRest, "XX*,IN0,SS0", []),
+                "sort" => await JAXBase_Compiler_S.Sort(this, cmdRest),
                 "store" => BreakStoreStatement(cmdRest),
-                "sum" => Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", []),
+                "sum" => await Generic_Parser(cmdRest, "XX3,SC0,FR0,WL0,TO1", []),
                 "suspend" => string.Empty,
-                "text" => JAXBase_Compiler_T.Text(this, cmdRest),
-                "throw" => Generic_Parser(cmdRest, "XX*", []),
-                "total" => Generic_Parser(cmdRest, "TO0,FV1,SC0,FR0,WH0", ["nooptimize"]),
-                "try" => Struct_Parser(cmdRest, "TR", string.Empty, []),
-                "unlock" => Generic_Parser(cmdRest, "RC0,IN0", ["all"]),
-                "until" => JAXBase_Compiler_U.Until(this, cmdRest),
-                "update" => JAXBase_Compiler_U.Update(this, cmdRest),
-                "use" => Generic_Parser(cmdRest, "XX0,IN0,AL0,IX1", ["again", "shared|exclusive", "noupdate"]),
-                "wait" => Key_Parser(cmdRest, ["", "Window"], "XX*,TO0,TI0,WI0", ["nowait", "clear|noclear"]),
-                "with" => Struct_Parser(cmdRest, "WH", "XX7", []),
-                "zap" => Generic_Parser(cmdRest, "IN0,SS0", []),
-                "?" => Generic_Parser(cmdRest, "XX3", []),
-                "??" => Generic_Parser(cmdRest, "XX3", []),
+                "text" => await JAXBase_Compiler_T.Text(this, cmdRest),
+                "throw" => await Generic_Parser(cmdRest, "XX*", []),
+                "total" => await Generic_Parser(cmdRest, "TO0,FV1,SC0,FR0,WH0", ["nooptimize"]),
+                "try" => await Struct_Parser(cmdRest, "TR", string.Empty, []),
+                "unlock" => await Generic_Parser(cmdRest, "RC0,IN0", ["all"]),
+                "until" => await JAXBase_Compiler_U.Until(this, cmdRest),
+                "update" => await JAXBase_Compiler_U.Update(this, cmdRest),
+                "use" => await Generic_Parser(cmdRest, "XX0,IN0,AL0,IX1", ["again", "shared|exclusive", "noupdate"]),
+                "wait" => await Key_Parser(cmdRest, ["", "Window"], "XX*,TO0,TI0,WI0", ["nowait", "clear|noclear"]),
+                "with" => await Struct_Parser(cmdRest, "WH", "XX7", []),
+                "zap" => await Generic_Parser(cmdRest, "IN0,SS0", []),
+                "?" => await Generic_Parser(cmdRest, "XX3", []),
+                "??" => await Generic_Parser(cmdRest, "XX3", []),
                 "~~~" => Program.CurrentApp.CompilerXRef["XX"].ToString() + AppClass.literalStart + cmdRest + AppClass.literalEnd,    // The object call will parse it out
-                _ => Generic_Parser(cmdRest, "XX*", [])
+                _ => await Generic_Parser(cmdRest, "XX*", [])
             };
 
             AppIO.DebugLog($"adding {result.Length} bytes");
@@ -323,11 +343,11 @@ namespace JAXBase.Compiler
         /// <param name="inCompile"></param>
         /// <param name="errorCount"></param>
         /// <returns>string containing PCode of source</returns>
-        public string CompileBlock(string cmdBlock, bool inCompile, out int errorCount)
+        public async Task<string> CompileBlock(string cmdBlock, bool inCompile)
         {
             StringBuilder cmpBlock = new();
             StringBuilder cmpLine = new();
-            errorCount = 0;
+            //Program.CurrentApp.InCompileErrorCount = 0;
             lineNo = 0;
             bool includeSource = Program.CurrentApp.CurrentDS.JaxSettings.IncludeSource && Program.CurrentApp.InCompile;
 
@@ -400,7 +420,8 @@ namespace JAXBase.Compiler
                     AppIO.DebugLog($"{lineNo}: {cmpLine}");
 
                     string cLine = cmpLine.ToString().Trim();
-                    string cmdLine = CompileLine(cLine, inCompile).Trim();
+                    string cmdLine = await CompileLine(cLine, inCompile);
+                    cmdLine = cmdLine.Trim();
 
                     Program.CurrentApp.utl.Conv64(lineNo, 2, out string lnNo);
 
@@ -474,7 +495,7 @@ namespace JAXBase.Compiler
         /// <param name="inCompile"></param>
         /// <returns>string of resulting PCode</returns>
         /// <exception cref="Exception"></exception>
-        public string CompileLine(string cmdLine, bool inCompile)
+        public async Task<string> CompileLine(string cmdLine, bool inCompile)
         {
             string result = string.Empty;
             int iCmd = -1;
@@ -586,7 +607,7 @@ namespace JAXBase.Compiler
                     {
                         // assuming that it's an expression that needs to
                         // begin with an equals sign.  Will fail if not.
-                        result = CompileLine("=" + Program.CurrentApp.InCompileCommand, inCompile);
+                        result = await CompileLine("=" + Program.CurrentApp.InCompileCommand, inCompile);
                         iCmd = 1000;
                     }
                 }
@@ -600,7 +621,7 @@ namespace JAXBase.Compiler
                         Program.CurrentApp.utl.Conv64(iCmd, 2, out b64);
 
                         // Process the command
-                        result += AppClass.cmdByte + b64 + ParseRest(JAXLanguageLists.JAXCommands[iCmd], cmdRest) + AppClass.cmdEnd;
+                        result += AppClass.cmdByte + b64 + await ParseRest(JAXLanguageLists.JAXCommands[iCmd], cmdRest) + AppClass.cmdEnd;
                     }
                 }
                 else
@@ -679,7 +700,7 @@ namespace JAXBase.Compiler
         }
 
 
-        public string Generic_Parser(string cmdRest, string ParseInfo, string[] Flags)
+        public async Task<string> Generic_Parser(string cmdRest, string ParseInfo, string[] Flags)
         {
             string result = string.Empty;
             List<string> thisParse = [];
@@ -701,7 +722,7 @@ namespace JAXBase.Compiler
                             thisParse.Add(CompilerCodes["AS"]);
                     }
 
-                    Dictionary<string, string> code = StatementBreak(cmdRest, ParseInfo, Flags);
+                    Dictionary<string, string> code = await StatementBreak(cmdRest, ParseInfo, Flags);
 
                     // Put the codes that have information in them
                     // together with their XREF code into the statement
@@ -780,7 +801,7 @@ namespace JAXBase.Compiler
          * WH   WITH start
          * 
          * -----------------------------------------------------------------------------------------*/
-        public string Struct_Parser(string cmdRest, string Type, string ParseInfo, string[] Flags)
+        public async Task<string> Struct_Parser(string cmdRest, string Type, string ParseInfo, string[] Flags)
         {
             string result = string.Empty;
             List<string> thisParse = [];
@@ -906,7 +927,7 @@ namespace JAXBase.Compiler
                             break;
 
                         default:
-                            code = StatementBreak(cmdRest, ParseInfo, Flags);
+                            code = await StatementBreak(cmdRest, ParseInfo, Flags);
                             foreach (string pCode in ParsingParts)
                             {
                                 string p = pCode[..2];
@@ -1010,7 +1031,7 @@ namespace JAXBase.Compiler
          * The keyword is expected to be the first token and then the rest is passed onto the 
          * generic parser. The key array must hold lower case keys.
          * -----------------------------------------------------------------------------------------*/
-        public string Key_Parser(string cmdRest, string[] keys, string ParseInfo, string[] Flags)
+        public async Task<string> Key_Parser(string cmdRest, string[] keys, string ParseInfo, string[] Flags)
         {
             string result = string.Empty;
             string hold = cmdRest;
@@ -1069,7 +1090,7 @@ namespace JAXBase.Compiler
                         result = Program.CurrentApp.CompilerXRef["CS"].ToString() + JAXLib.ChrTran(key, "abcdefghijklmnopqrstuvwxyz", "") + AppClass.stmtDelimiter + Generic_Parser(cmdRest, ParseInfo, Flags);
                     }
                     else
-                        result = Generic_Parser(cmdRest, ParseInfo, Flags);
+                        result = await Generic_Parser(cmdRest, ParseInfo, Flags);
                 }
             }
             catch (Exception ex)
@@ -1460,7 +1481,33 @@ namespace JAXBase.Compiler
                     // Did we find a token that ends the expression?                    
                     if (inQuote == '\0' && tokens!.Length > 0 && tokens.Contains(cmdLine[i]))
                     {
-                        keepLooping = false;
+                        if (inQuote == '\0' && cmdLine[i] == ' ')
+                        {
+                            string restOfLine = cmdLine[i..].Trim();
+
+                            if (restOfLine.Length > 0)
+                            {
+                                // Make sure we're not in the middle of an expression, such as "A + B", "A and B", "A = B", etc
+                                if ("><=!.()[]".Contains(restOfLine[0]) == false && restOfLine[..3].Equals("or ", StringComparison.OrdinalIgnoreCase) == false
+                                    && restOfLine[..4].Equals("and ", StringComparison.OrdinalIgnoreCase) == false
+                                    && restOfLine[..4].Equals("not ", StringComparison.OrdinalIgnoreCase) == false
+                                    && "><=!.([".Contains(cmdLine[i - 1]) == false
+                                    && cmdLine.Substring(i-3,3).Equals(" or",StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 4, 4).Equals(" or", StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 4, 4).Equals(" and", StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 4, 4).Equals(" not", StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 5, 5).Equals(" .or.", StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 6, 6).Equals(" .and.", StringComparison.OrdinalIgnoreCase) == false
+                                    && cmdLine.Substring(i - 6, 6).Equals(" .not.", StringComparison.OrdinalIgnoreCase) == false
+                                    )
+                                {
+                                    // Found a space that is not part of an expression, so end the expression here
+                                    keepLooping = false;
+                                }
+                            }
+                        }
+                        else
+                            keepLooping = false;    // Found a token that ends the expression
                     }
 
                     // Look for the beginning of a quote or enclosing structure
@@ -1675,7 +1722,7 @@ namespace JAXBase.Compiler
          * Break the statement up using the allowed string as a guide to the order the keywords
          * must appear with a list of what must be filled in
          * -----------------------------------------------------------------------------------------*/
-        public string StrictBreak(string cmdRest, string ParseInfo, string[] flags, string mustFill)
+        public async Task<string> StrictBreak(string cmdRest, string ParseInfo, string[] flags, string mustFill)
         {
             string result = string.Empty;
             string[] ParsingParts = ParseInfo.Split(',');
@@ -1772,7 +1819,7 @@ namespace JAXBase.Compiler
                     cmdRest = cmdRest[getInfo..];
 
                     // process!
-                    Dictionary<string, string> retcodes = StatementBreak(expr, codeOrder[i], flags);
+                    Dictionary<string, string> retcodes = await StatementBreak(expr, codeOrder[i], flags);
 
                     foreach (KeyValuePair<string, string> pair in retcodes)
                     {
@@ -1819,7 +1866,7 @@ namespace JAXBase.Compiler
          * CmdRest is the rest of the command to parse (the main command has already been stripped.
          *                                                                  
          * -----------------------------------------------------------------------------------------*/
-        public Dictionary<string, string> StatementBreak(string cmdRest, string allowed, string[] flagsSent)
+        public async Task<Dictionary<string, string>> StatementBreak(string cmdRest, string allowed, string[] flagsSent)
         {
             string HoldMe = cmdRest;
 
@@ -1867,7 +1914,7 @@ namespace JAXBase.Compiler
                     if (allowed.Equals("CM0"))
                     {
                         // ON x Command Exception
-                        string cmd = Program.CurrentApp.JaxCompiler.CompileLine(cmdRest, false);
+                        string cmd = await Program.CurrentApp.JaxCompiler.CompileLine(cmdRest, false);
                         code["command"] = cmd.TrimStart(AppClass.cmdByte).TrimEnd(AppClass.cmdEnd);
                         cmdRest = string.Empty;
                         continue;
@@ -2624,7 +2671,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                
+
                 try
                 {
                     WriteCompileError(ex.Message);

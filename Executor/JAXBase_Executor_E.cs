@@ -65,7 +65,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -76,7 +76,7 @@ namespace JAXBase.Executor
          * ELSE
          * 
          */
-        public static string Else(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> Else(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
             string PrgCode = Program.CurrentApp.PRGCache[Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].PRGCacheIdx];
@@ -99,7 +99,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -111,7 +111,7 @@ namespace JAXBase.Executor
          * ENDTRANSACTION
          * 
          */
-        public static string End(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> End(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -124,7 +124,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -136,7 +136,7 @@ namespace JAXBase.Executor
          * ENDCASE - continue to next statement 
          * 
          */
-        public static string EndCase(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndCase(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -146,7 +146,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -186,7 +186,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return string.Empty;
@@ -198,7 +198,7 @@ namespace JAXBase.Executor
          * ENDDO
          * 
          */
-        public static string EndDo(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndDo(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -221,7 +221,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -233,7 +233,7 @@ namespace JAXBase.Executor
          * ENDFOR
          * 
          */
-        public static string EndFor(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndFor(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -257,7 +257,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -269,7 +269,7 @@ namespace JAXBase.Executor
          * ENDIF
          * 
          */
-        public static string EndIf(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndIf(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -281,7 +281,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -293,7 +293,7 @@ namespace JAXBase.Executor
          * ENDPROCEDURE
          * 
          */
-        public static string EndProcedure(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndProcedure(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -304,7 +304,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "Z";
@@ -316,7 +316,7 @@ namespace JAXBase.Executor
          * ENDSCAN
          * 
          */
-        public static string EndScan(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndScan(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -338,7 +338,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -352,7 +352,7 @@ namespace JAXBase.Executor
          * SHOULD NEVER BE CALLED
          * 
          */
-        public static string EndText(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndText(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -363,7 +363,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -374,7 +374,7 @@ namespace JAXBase.Executor
          * ENDTRY
          * 
          */
-        public static string EndTry(ExecutorCodes eCodes)
+        public static async Task<string> EndTry(ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -417,7 +417,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -428,7 +428,7 @@ namespace JAXBase.Executor
          * ENDWITH
          * 
          */
-        public static string EndWith(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> EndWith(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -440,7 +440,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -472,7 +472,7 @@ namespace JAXBase.Executor
          * EXIT
          * 
          */
-        public static string Exit(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> Exit(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -533,7 +533,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -545,7 +545,7 @@ namespace JAXBase.Executor
          * EXTERNAL
          * 
          */
-        public static string External(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> External(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -555,7 +555,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

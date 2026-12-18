@@ -1,6 +1,5 @@
 ﻿using JAXBase.Core;
 using JAXBase.Utilities;
-using Renci.SshNet.Messages.Connection;
 
 namespace JAXBase.Compiler
 {
@@ -17,7 +16,7 @@ namespace JAXBase.Compiler
          * TYPE / [name]
          * 
          */
-        public static string Clear(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Clear(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -81,7 +80,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -108,7 +107,7 @@ namespace JAXBase.Compiler
          *          
          *  
          */
-        public static string Copy(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Copy(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -165,7 +164,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -200,7 +199,7 @@ namespace JAXBase.Compiler
          * CREATE TABLE TableName1 ( FieldName1 FieldType [( nFieldWidth [, nPrecision] )] [NULL | NOT NULL] [AUTOINC [NEXTVALUE NextValue [STEP StepValue]]] [UNIQUE [COLLATE cCollateSequence]] [NOCPTRANS] [, FieldName2 ... ] | FROM ARRAY ArrayName  [CODEPAGE nCodePage]
          * 
          */
-        public static string Create(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Create(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -216,28 +215,28 @@ namespace JAXBase.Compiler
             switch (token)
             {
                 case "class":
-                    result = jbc.Key_Parser(cmdRest, [token], "XX0,OF0,AS1,FM0,FG1", ["nowait"]);
+                    result = await jbc.Key_Parser(cmdRest, [token], "XX0,OF0,AS1,FM0,FG1", ["nowait"]);
                     break;
 
                 case "classlib":
                 case "colorset":
                 case "database":
-                    result = jbc.Key_Parser(cmdRest, [token], "XX0", []);
+                    result = await jbc.Key_Parser(cmdRest, [token], "XX0", []);
                     break;
 
                 case "form":
-                    result = jbc.Key_Parser(cmdRest, [token], "XX0,AS1,FM0,FG1", ["nowait", "save", "default"]);
+                    result = await jbc.Key_Parser(cmdRest, [token], "XX0,AS1,FM0,FG1", ["nowait", "save", "default"]);
                     break;
 
                 case "label":
                 case "menu":
                 case "project":
                 case "report":
-                    result = jbc.Key_Parser(cmdRest, [token], "XX0,FG1", ["nowait", "save"]);
+                    result = await jbc.Key_Parser(cmdRest, [token], "XX0,FG1", ["nowait", "save"]);
                     break;
 
                 case "query":
-                    result = jbc.Key_Parser(cmdRest, [token], "XX0,FG1", ["nowait"]);
+                    result = await jbc.Key_Parser(cmdRest, [token], "XX0,FG1", ["nowait"]);
                     break;
 
                 case "cursor":

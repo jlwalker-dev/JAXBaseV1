@@ -817,13 +817,13 @@ namespace JAXBase.XBase
             catch (Exception ex)
             {
                 result = "X";
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
         }
 
-        public string DefaultName()
+        public async Task<string> DefaultName()
         {
             string result = string.Empty;
 
@@ -832,11 +832,11 @@ namespace JAXBase.XBase
                 if (thisObject is not null)
                     result = thisObject.DefaultName();
                 else
-                    AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, "");
+                    await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, "");
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -844,7 +844,7 @@ namespace JAXBase.XBase
 
 
         // Add a user defined method or update an existing method/event
-        public int SetMethod(string methodName, string sourceCode, bool createOK)
+        public async Task<int> SetMethod(string methodName, string sourceCode, bool createOK)
         {
             int result;
             string msg = string.Empty;
@@ -859,7 +859,7 @@ namespace JAXBase.XBase
                     AppErrorHandling.SetError(1901, "1901|", System.Reflection.MethodBase.GetCurrentMethod()!.Name);
                 }
                 else
-                    result = thisObject._SetMethod(methodName, sourceCode, createOK, "U");
+                    result = await thisObject._SetMethod(methodName, sourceCode, createOK, "U");
             }
             catch (Exception ex)
             {
@@ -1246,7 +1246,7 @@ namespace JAXBase.XBase
                         {
                             if (ccount >= 0)
                             {
-                                string name = eClass.DefaultName();
+                                string name = await eClass.DefaultName();
                                 int HighestVal = 1;
 
                                 if (cName.Length == 0)

@@ -20,7 +20,7 @@ namespace JAXBase.Compiler
          * MODIFY STRUCTURE
          * 
          */
-        public static string Modify(JAXBase_Compiler jbc, string cmdRest)
+        public static async Task<string> Modify(JAXBase_Compiler jbc, string cmdRest)
         {
             string result = string.Empty;
 
@@ -65,7 +65,7 @@ namespace JAXBase.Compiler
                 switch (mType)
                 {
                     case "C":
-                        result = jbc.Key_Parser(cmdRest, kwrd, "XX0,OF0", []);
+                        result = await jbc.Key_Parser(cmdRest, kwrd, "XX0,OF0", []);
                         break;
 
                     case "P":
@@ -78,18 +78,18 @@ namespace JAXBase.Compiler
                     case "Q":
                     case "R":
                     case "V":
-                        result = jbc.Key_Parser(cmdRest, kwrd, "XX0", []);
+                        result = await jbc.Key_Parser(cmdRest, kwrd, "XX0", []);
                         break;
 
 
                     case "S":
-                        result = jbc.Key_Parser(cmdRest, kwrd, "", []);
+                        result = await jbc.Key_Parser(cmdRest, kwrd, "", []);
                         break;
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

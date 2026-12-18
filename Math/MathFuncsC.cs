@@ -136,8 +136,8 @@ namespace JAXBase.Math
 
                     if (string.IsNullOrWhiteSpace(string1) == false)
                     {
-                        string1 = App.JaxCompiler.CompileBlock(string1, false, out int errCount);
-                        string1 = errCount > 0 ? string.Empty : string1;
+                        string1 = await App.JaxCompiler.CompileBlock(string1, false);
+                        string1 = Program.CurrentApp.InCompileErrorCount > 0 ? string.Empty : string1;
                     }
 
                     tAnswer.Element.Value = string1;

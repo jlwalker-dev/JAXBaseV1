@@ -201,7 +201,7 @@ namespace JAXBase.Core
                 Program.CurrentApp.InErrorTrap = true;
             }
 
-            if (Program.CurrentApp.InErrorTrap == false)
+            if (Program.CurrentApp.InErrorTrap == false && Program.CurrentApp.InCompile == false)
             {
                 // There is no ON ERROR command and no TRY/CATCH so we need
                 // to throw the error back to the caller and end all processing.

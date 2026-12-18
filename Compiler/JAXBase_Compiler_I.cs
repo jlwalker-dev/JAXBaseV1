@@ -17,7 +17,7 @@ namespace JAXBase.Compiler
          *          A/dbfExpr/fromType/fromLoc
          *          B/dbfExpr///flags
          */
-        public static string Insert(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Insert(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -32,22 +32,22 @@ namespace JAXBase.Compiler
                 if (cmdLine.Replace(" ", string.Empty).Contains(values, StringComparison.OrdinalIgnoreCase))
                 {
                     cmd = "F";  // Varlist
-                    result = jbc.Generic_Parser(cmdLine, "IT0,XX#,VL0", []);
+                    result = await jbc.Generic_Parser(cmdLine, "IT0,XX#,VL0", []);
                 }
                 else if (cmdLine.Contains(from, StringComparison.OrdinalIgnoreCase))
                 {
                     cmd = "A";  // memory vars
-                    result = jbc.Generic_Parser(cmdLine, "IT0,FM1", []);
+                    result = await jbc.Generic_Parser(cmdLine, "IT0,FM1", []);
                 }
                 else
                 {
                     cmd = "B";  // append/insert a blank or empty record
-                    result = jbc.Generic_Parser(cmdLine, "IN0", ["blank", "before"]);
+                    result = await jbc.Generic_Parser(cmdLine, "IN0", ["blank", "before"]);
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

@@ -11,7 +11,7 @@ namespace JAXBase.Compiler
          * RENAME command
          * 
          */
-        public static string Rename(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Rename(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -29,22 +29,22 @@ namespace JAXBase.Compiler
                 if (token.Equals("class",StringComparison.OrdinalIgnoreCase))
                 {
                     // RENAME CLASS ClassName1 OF ClassLibraryName TO ClassName2
-                    result = jbc.Key_Parser(cmdLine, ["class"], "XX0,OF0,TO3", []);
+                    result = await jbc.Key_Parser(cmdLine, ["class"], "XX0,OF0,TO3", []);
                 }
                 else if (token.Equals("table",StringComparison.OrdinalIgnoreCase))
                 {
                     // RENAME TABLE TableName1[OF database] TO TableName2
-                    result = jbc.Key_Parser(cmdLine, ["table"], "XX0,OF0,TO3", []);
+                    result = await jbc.Key_Parser(cmdLine, ["table"], "XX0,OF0,TO3", []);
                 }
                 else
                 {
                     // RENAME FileName1 TO FileName2
-                    result = jbc.Generic_Parser(cmdLine, "XX0,TO3", []);
+                    result = await jbc.Generic_Parser(cmdLine, "XX0,TO3", []);
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -59,7 +59,7 @@ namespace JAXBase.Compiler
          * 
          * 
          */
-        public static string Replace(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Replace(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -76,19 +76,19 @@ namespace JAXBase.Compiler
                 if (token.Equals("from", StringComparison.OrdinalIgnoreCase))
                 {
                     // REPLACE FROM ARRAY | JSON
-                    result = jbc.Generic_Parser(cmdLine, "FM0,FL0,SC0,FR0,WH0,IN0", ["nooptimize"]);
+                    result = await jbc.Generic_Parser(cmdLine, "FM0,FL0,SC0,FR0,WH0,IN0", ["nooptimize"]);
 
                 }
                 else
                 {
                     // REPLACE Field WITH Expression
-                    result = jbc.StrictBreak(cmdLine, "FW0,SC0,FR0,WH0,IN0,SS0", ["nooptimize"],"FW0");
-                    //result = jbc.Generic_Parser(cmdLine, "FW0,SC0,FR0,WH0,IN0,SS0", ["nooptimize"]);
+                    result = await jbc.StrictBreak(cmdLine, "FW0,SC0,FR0,WH0,IN0,SS0", ["nooptimize"],"FW0");
+                    //result = await jbc.Generic_Parser(cmdLine, "FW0,SC0,FR0,WH0,IN0,SS0", ["nooptimize"]);
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
