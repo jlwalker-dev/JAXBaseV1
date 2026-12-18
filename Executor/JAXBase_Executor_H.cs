@@ -15,7 +15,7 @@ namespace JAXBase.Executor
          * HELP
          * 
          */
-        public static string Help(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> Help(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -24,7 +24,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

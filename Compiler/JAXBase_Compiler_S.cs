@@ -22,7 +22,7 @@ namespace JAXBase.Compiler
          *    [PREFERENCE PreferenceName] [NOCONSOLE] [PLAIN] [NOWAIT]
          * 
          */
-        public static string Select(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Select(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -37,12 +37,12 @@ namespace JAXBase.Compiler
                 else
                 {
                     //result = jbc.Generic_Parser(cmdLine, "XX0,IN0,SS0", []);
-                    result = jbc.StrictBreak(cmdLine, "XX0,IN0,SS0",[], "XX0");
+                    result = await jbc.StrictBreak(cmdLine, "XX0,IN0,SS0",[], "XX0");
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -58,7 +58,7 @@ namespace JAXBase.Compiler
          *      [NOOPTIMIZE]
          * 
          */
-        public static string Sort(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Sort(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -68,7 +68,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

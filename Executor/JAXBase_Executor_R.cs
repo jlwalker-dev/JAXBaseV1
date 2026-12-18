@@ -197,7 +197,7 @@ namespace JAXBase.Executor
                 err = 10;
 
             if (err > 0)
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, $"{err}|");
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, $"{err}|");
 
             return string.Empty;
         }
@@ -340,7 +340,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -352,7 +352,7 @@ namespace JAXBase.Executor
          * RESTORE
          * 
          */
-        public static string Restore(string cmdRest)
+        public static async Task<string> Restore(string cmdRest)
         {
             return string.Empty;
         }
@@ -363,7 +363,7 @@ namespace JAXBase.Executor
          * RESUME
          * 
          */
-        public static string Resume(string cmdRest)
+        public static async Task<string> Resume(string cmdRest)
         {
             return string.Empty;
         }
@@ -375,7 +375,7 @@ namespace JAXBase.Executor
          * RETRY
          * 
          */
-        public static string Retry(string cmdRest)
+        public static async Task<string> Retry(string cmdRest)
         {
             return string.Empty;
         }
@@ -454,7 +454,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             // Done with this level

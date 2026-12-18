@@ -10,7 +10,7 @@ namespace JAXBase.Compiler
          * 
          * 
          */
-        public static string Text(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Text(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = "";
 
@@ -29,14 +29,14 @@ namespace JAXBase.Compiler
                 string txt = sb.ToString();
 
                 // Get the command
-                result = jbc.Generic_Parser(cmdLine, "TO0,FG0,PT0", ["additive", "textmerge", "noshow"]);
+                result = await jbc.Generic_Parser(cmdLine, "TO0,FG0,PT0", ["additive", "textmerge", "noshow"]);
 
                 // Get everything up to the next ENDTEXT
                 result += AppClass.stmtDelimiter.ToString() + Program.CurrentApp.CompilerXRef["TX"].ToString() + txt;
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

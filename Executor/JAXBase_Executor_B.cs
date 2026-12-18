@@ -13,7 +13,7 @@ namespace JAXBase.Executor
          * BEGIN [TRANSACTION]
          * 
          */
-        public static string Begin(string cmdLine)
+        public static async Task<string> Begin(string cmdLine)
         {
             AppErrorHandling.ClearErrors();
             string result = string.Empty;
@@ -24,7 +24,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -180,7 +180,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -246,7 +246,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -258,7 +258,7 @@ namespace JAXBase.Executor
          * BUILD
          * 
          */
-        public static string Build(string cmdLine)
+        public static async Task<string> Build(string cmdLine)
         {
             AppErrorHandling.ClearErrors();
             string result = string.Empty;
@@ -269,7 +269,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

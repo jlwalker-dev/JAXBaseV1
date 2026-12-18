@@ -695,7 +695,7 @@ namespace JAXBase.XBase
          * First time through?  Need to set the type to (M)ethod, (E)vent, or (U)ser
          * defined method.
          *------------------------------------------------------------------------------------------*/
-        public virtual int _SetMethod(string methodName, string SourceCode, bool createOK, string methodType)
+        public virtual async Task<int> _SetMethod(string methodName, string SourceCode, bool createOK, string methodType)
         {
 
             MethodClass? mc = null;
@@ -741,9 +741,9 @@ namespace JAXBase.XBase
             // Is there some source code to compile?
             if (result == 0 && SourceCode.Length > 0)
             {
-                CompCode = Program.CurrentApp.JaxCompiler.CompileBlock(SourceCode, true, out int errorCount);
+                CompCode = await Program.CurrentApp.JaxCompiler.CompileBlock(SourceCode, true);
 
-                if (errorCount > 0)
+                if (Program.CurrentApp.InCompileErrorCount > 0)
                     result = 9997;
             }
 
@@ -939,7 +939,7 @@ namespace JAXBase.XBase
                         string cSourceCode = (Program.CurrentApp.ParameterClassList.Count > 1) ? Program.CurrentApp.ParameterClassList[1].token.AsString() : string.Empty;
                         bool lWriteNew = (Program.CurrentApp.ParameterClassList.Count > 2) && Program.CurrentApp.ParameterClassList[2].token.AsBool();
 
-                        result = me.SetMethod(cMethodName, cSourceCode, lWriteNew);
+                        result = await me.SetMethod(cMethodName, cSourceCode, lWriteNew);
                         break;
 
                     default:
@@ -965,7 +965,8 @@ namespace JAXBase.XBase
             if (tk is not null)
             {
                 string name = tk.AsString();
-                if (name.Equals(value.DefaultName(), StringComparison.OrdinalIgnoreCase))
+                string defaultName = await value.DefaultName();
+                if (name.Equals(defaultName, StringComparison.OrdinalIgnoreCase))
                 {
                     JAXObjects.Token objects = UserProperties[me.cPropObjects];
                     int icount = objects.Row * objects.Col;

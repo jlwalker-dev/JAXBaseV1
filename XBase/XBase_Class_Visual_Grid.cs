@@ -555,7 +555,7 @@ namespace JAXBase.XBase
             // ------------------------------------------------------------------
             // Write the value by field name (avoids all marker/visual index issues)
             // ------------------------------------------------------------------
-            string fieldName = (await col.GetProperty("recordsource")).AsString();
+            string fieldName = (await col!.GetProperty("recordsource")).AsString();
 
             if (thisWorkArea is not null && thisDBF is not null && thisDBF.DBFStream is not null)
             {

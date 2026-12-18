@@ -395,14 +395,14 @@ namespace JAXBase.XBase
                                 {
                                     // Safe navigate: Load URL with sandbox mode enabled
                                     UserProperties["sandboxmode"].Element.Value = true;
-                                    NavigateAsync(url);
+                                    await NavigateAsync(url);
                                     SetStatus(12, $"Navigating to {url} (JavaScript disabled)");
                                 }
                                 else
                                 {
                                     // Normal navigate: Load URL as-is
                                     UserProperties["sandboxmode"].Element.Value = false;
-                                    NavigateAsync(url);
+                                    await NavigateAsync(url);
                                     SetStatus(12, $"Navigating to {url} (JavaScript enabled)");
                                 }
                             }
@@ -421,13 +421,13 @@ namespace JAXBase.XBase
                             if (UserProperties["sandboxmode"].AsBool())
                             {
                                 // Safe navigate: Load URL with sandbox mode enabled
-                                NavigateAsync(url);
+                                await NavigateAsync(url);
                                 SetStatus(12, $"Navigating to {url} (JavaScript disabled)");
                             }
                             else
                             {
                                 // Normal navigate: Load URL as-is
-                                NavigateAsync(url);
+                                await NavigateAsync(url);
                                 SetStatus(12, $"Navigating to {url} (JavaScript enabled)");
                             }
                         }

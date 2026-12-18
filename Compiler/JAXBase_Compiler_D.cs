@@ -12,7 +12,7 @@ namespace JAXBase.Compiler
          * and then send control to that process
          *      
          */
-        public static string Define(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Define(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -28,14 +28,14 @@ namespace JAXBase.Compiler
 
                 switch (token.ToLower())
                 {
-                    case "class": result = DefineClass(jbc, cmdLine); break;
+                    case "class": result = await DefineClass(jbc, cmdLine); break;
                     default:
                         throw new Exception("systax error");
                 }
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
             return result;
         }
@@ -49,7 +49,7 @@ namespace JAXBase.Compiler
          * 
          * 
          */
-        public static string DefineClass(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> DefineClass(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -60,11 +60,11 @@ namespace JAXBase.Compiler
 
                 Program.CurrentApp.InDefine = "C";
 
-                result = jbc.Key_Parser(cmdLine, ["Class"], "XX0,AS1", []);
+                result = await jbc.Key_Parser(cmdLine, ["Class"], "XX0,AS1", []);
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 Program.CurrentApp.InDefine = string.Empty;
             }
             return AppErrorHandling.ErrorCount() > 0 ? string.Empty : result;
@@ -84,7 +84,7 @@ namespace JAXBase.Compiler
          * DELETE FILE FileName
          * 
          */
-        public static string Delete(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Delete(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -103,18 +103,18 @@ namespace JAXBase.Compiler
                     case "database":
                     case "table":
                     case "file":
-                        result = jbc.Key_Parser(JAXLib.Proper(cmdLine), [token], "XX0", []);
+                        result = await jbc.Key_Parser(JAXLib.Proper(cmdLine), [token], "XX0", []);
                         break;
 
                     default:
-                        result = jbc.Generic_Parser(cmdLine, "SC0,FR0,WH0,IN0", []);
+                        result = await jbc.Generic_Parser(cmdLine, "SC0,FR0,WH0,IN0", []);
                         break;
                 }
             }
             catch (Exception ex)
             {
                 result = string.Empty;
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -147,7 +147,7 @@ namespace JAXBase.Compiler
          * DISPLAY STRUCTURE [IN nWorkArea | cTableAlias] [TO PRINTER [PROMPT] | TO FILE FileName [ADDITIVE]] [NOCONSOLE]
          * 
          */
-        public static string Display(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Display(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -167,54 +167,54 @@ namespace JAXBase.Compiler
                 {
                     case "database":
                     case "data":
-                        result = jbc.Key_Parser(cmdLine, ["Database"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Database"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "procedures":
                     case "proc":
-                        result = jbc.Key_Parser(cmdLine, ["Procedures"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Procedures"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "status":
                     case "stat":
-                        result = jbc.Key_Parser(cmdLine, ["Status"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Status"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "tables":
                     case "tabl":
-                        result = jbc.Key_Parser(cmdLine, ["Tables"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Tables"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "views":
                     case "view":
-                        result = jbc.Key_Parser(cmdLine, ["Views"], "TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Views"], "TO5", ["additive", "noconsole"]);
                         break;
 
                     case "fields":
                     case "field":
                     case "fiel":
-                        result = jbc.Generic_Parser(cmdLine, "FV3,SC0,FR0,WH0,TO5", ["additive", "noconsole", "off"]);
+                        result = await jbc.Generic_Parser(cmdLine, "FV3,SC0,FR0,WH0,TO5", ["additive", "noconsole", "off"]);
                         break;
 
                     case "files":
                     case "file":
-                        result = jbc.Key_Parser(cmdLine, ["Files"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Files"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "memory":
                     case "memo":
-                        result = jbc.Key_Parser(cmdLine, ["Memory"], "LK2,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Memory"], "LK2,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "objects":
                     case "obj":
                     case "object":
-                        result = jbc.Key_Parser(cmdLine, ["Objects"], "XX0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Objects"], "XX0,TO5", ["additive", "noconsole"]);
                         break;
 
                     case "structure":
                     case "stru":
-                        result = jbc.Key_Parser(cmdLine, ["Structure"], "IN0,TO5", ["additive", "noconsole"]);
+                        result = await jbc.Key_Parser(cmdLine, ["Structure"], "IN0,TO5", ["additive", "noconsole"]);
                         break;
 
                     default:
@@ -223,7 +223,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
             return result;
 
@@ -269,7 +269,7 @@ namespace JAXBase.Compiler
          *  U - Until
          * 
          */
-        public static string Do(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Do(JAXBase_Compiler jbc, string cmdLine)
         {
             cmdLine = cmdLine.Trim();
             string expression = string.Empty;
@@ -335,7 +335,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

@@ -554,8 +554,8 @@ namespace JAXBase.Math
                                     string sCode = JAXLib.FileToStr(string2);
                                     string MD5 = Program.CurrentApp.utl.GetFileCheckSum_MD5(sCode);
 
-                                    cCode = Program.CurrentApp.JaxCompiler.CompileBlock(sCode, true, out int errCount);
-                                    if (errCount > 0)
+                                    cCode = await Program.CurrentApp.JaxCompiler.CompileBlock(sCode, true);
+                                    if (Program.CurrentApp.InCompileErrorCount > 0)
                                     {
                                         err = 9992;
                                         AppErrorHandling.SetError(err, string2, System.Reflection.MethodBase.GetCurrentMethod()!.Name);

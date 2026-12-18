@@ -51,7 +51,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             Program.CurrentApp.ParameterClassList.Clear();
@@ -92,7 +92,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -181,7 +181,7 @@ namespace JAXBase.Executor
             catch (Exception ex)
             {
                 result = string.Empty;
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             // Return to the starting workarea
@@ -194,7 +194,7 @@ namespace JAXBase.Executor
          * LOOP
          * 
          */
-        public static string Loop(ExecutorCodes eCodes)
+        public static async Task<string> Loop(ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -255,7 +255,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
 
@@ -268,7 +268,7 @@ namespace JAXBase.Executor
          * LPROCEDURE
          * 
          */
-        public static string LProcedure(string cmdRest)
+        public static async Task<string> LProcedure(string cmdRest)
         {
             string result = string.Empty;
 
@@ -277,7 +277,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
 

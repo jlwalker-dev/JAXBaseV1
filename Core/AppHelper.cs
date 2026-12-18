@@ -304,7 +304,7 @@ namespace JAXBase.Core
                         {
                             // We have the source code name so compile it
                             // and then pass the compiled file name
-                            string cCode = CompileModule(FinalFileName, type);
+                            string cCode = await CompileModule(FinalFileName, type);
 
                             // Attempt to compile it
                             if (JAXLib.StrToFile(cCode, cFileName, 0) >= 0)
@@ -348,7 +348,7 @@ namespace JAXBase.Core
                                 // Unknown
                                 _ => throw new Exception("1999| - Unknown definition type " + type),
                             };
-                            FinalFileName = CompileModule(FinalFileName, type);
+                            FinalFileName = await CompileModule(FinalFileName, type);
                         }
                         else
                         {
@@ -901,7 +901,7 @@ namespace JAXBase.Core
         /* ------------------------------------------------------------------*
          *  Compile and save a source file which is expected to exist
          * ------------------------------------------------------------------*/
-        public static string CompileModule(string fName, string type)
+        public static async Task<string> CompileModule(string fName, string type)
         {
             string fResult;
             string fStem = JAXLib.JustStem(fName);
@@ -913,9 +913,9 @@ namespace JAXBase.Core
                 // ------------------------------------------------------------------
                 string code = JAXLib.FileToStr(fName).Trim();
                 string MD5 = Program.CurrentApp.utl.GetFileCheckSum_MD5(code);
-                string compiledCode = Program.CurrentApp.JaxCompiler.CompileBlock(code, false, out int errCount);
+                string compiledCode = await Program.CurrentApp.JaxCompiler.CompileBlock(code, false);
 
-                if (errCount > 0) throw new Exception("9997|" + fName);
+                if (Program.CurrentApp.InCompileErrorCount > 0) throw new Exception("9997|" + fName);
 
                 // ------------------------------------------------------------------*
                 // Get the header and procedure map

@@ -768,6 +768,7 @@ namespace JAXBase.XBase
                 Orientation = Avalonia.Layout.Orientation.Horizontal,
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
             };
+
             buttonPanel.Children.Add(yesButton);
             buttonPanel.Children.Add(noButton);
             buttonPanel.Children.Add(cancelButton);

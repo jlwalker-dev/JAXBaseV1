@@ -225,7 +225,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -262,7 +262,7 @@ namespace JAXBase.Executor
          * it finds another related case structure statement.
          * 
          */
-        public static string Case(ExecutorCodes eCodes)
+        public static async Task<string> Case(ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -283,7 +283,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -425,7 +425,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
 
@@ -501,7 +501,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -517,14 +517,14 @@ namespace JAXBase.Executor
          *      [NOEDIT | NOMODIFY] [NOLINK] [NOMENU] [NOOPTIMIZE] [NORMAL] [NOWAIT] 
          *      [REST] [SAVE] [TIMEOUT nSeconds] [TITLE cTitleText] 
          */
-        public static string Change(AppClass app, string cmdRest)
+        public static async Task<string> Change(AppClass app, string cmdRest)
         {
             try
             {
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -657,7 +657,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -744,7 +744,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -789,7 +789,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
         }
 
@@ -804,8 +804,8 @@ namespace JAXBase.Executor
         public static async Task<string> Compile(ExecutorCodes eCodes)
         {
             AppErrorHandling.ClearErrors();
-            int errcount = 0;
-
+            Program.CurrentApp.InCompileErrorCount = 0;
+            
             try
             {
                 string cType = string.IsNullOrWhiteSpace(eCodes.SUBCMD) ? "P" : eCodes.SUBCMD;
@@ -869,12 +869,12 @@ namespace JAXBase.Executor
 
                             // Compile the module
                             Program.CurrentApp.InCompile = true;
-                            cCode = AppHelper.CompileModule(fPath + fileInfo[0], cType);
+                            cCode = await AppHelper.CompileModule(fPath + fileInfo[0], cType);
                             Program.CurrentApp.InCompile = false;
 
                         }
                         // Compile and return compiled filename to cCode
-                        cCode = AppHelper.CompileModule(fPath + fileInfo[0], "P");
+                        //cCode = await AppHelper.CompileModule(fPath + fileInfo[0], "P");
 
                         //Program.CurrentApp.lists.Decompile(fileInfo[0].Replace(".", "_"), JAXLib.FileToStr(cCode));
 
@@ -882,7 +882,7 @@ namespace JAXBase.Executor
                             AppIO.Talk("Compiled " + fileInfo[0].ToUpper() + " with no errors");
                         else
                         {
-                            errcount += AppErrorHandling.ErrorCount();
+                            Program.CurrentApp.InCompileErrorCount += AppErrorHandling.ErrorCount();
                             AppIO.Talk(fileInfo[0].ToUpper() + $" has {AppErrorHandling.ErrorCount()} errors");
                         }
                     }
@@ -894,7 +894,7 @@ namespace JAXBase.Executor
             catch (Exception ex)
             {
                 Program.CurrentApp.InCompile = false;
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             AppErrorHandling.ClearErrors();
@@ -904,7 +904,7 @@ namespace JAXBase.Executor
         }
 
 
-        public static string CompileIt(string FQFN, string cType)
+        public static async Task<string> CompileIt(string FQFN, string cType)
         {
             string result = string.Empty;
 
@@ -915,7 +915,7 @@ namespace JAXBase.Executor
                     Program.CurrentApp.InCompileFileName = FQFN;
 
                     if ("FPMCDRL".Contains(cType))
-                        AppHelper.CompileModule(FQFN, "P");
+                        await AppHelper.CompileModule(FQFN, "P");
                     else
                         throw new Exception("1999|" + cType);
 
@@ -929,7 +929,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
             finally
             {
@@ -1039,7 +1039,7 @@ namespace JAXBase.Executor
                                 catch (Exception ex)
                                 {
                                     // Something failed, go past bottom of table to get EOF set to true
-                                    AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                                    await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                                     await Table.DBFGotoRecord("bottom");
                                     await Table.DBFSkipRecord(1);
                                 }
@@ -1090,7 +1090,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -1110,7 +1110,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

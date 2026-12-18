@@ -18,14 +18,14 @@ namespace JAXBase.Executor
          * SAVE
          * 
          */
-        public static string Save(ExecutorCodes eCodes)
+        public static async Task<string> Save(ExecutorCodes eCodes)
         {
             try
             {
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Save", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Save", ex.Message);
             }
 
             return "";
@@ -144,7 +144,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Scan", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Scan", ex.Message);
             }
 
             return result;
@@ -399,7 +399,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return "";
@@ -480,7 +480,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Seek", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Seek", ex.Message);
             }
 
             // Go back to current workarea
@@ -523,7 +523,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Select", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Select", ex.Message);
             }
 
             return "";
@@ -536,7 +536,7 @@ namespace JAXBase.Executor
          * SELECT (SQL)
          * 
          */
-        public static string SelectSQL(ExecutorCodes eCodes)
+        public static async Task<string> SelectSQL(ExecutorCodes eCodes)
         {
             try
             {
@@ -544,7 +544,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.SelectSQL", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.SelectSQL", ex.Message);
             }
 
             return "";
@@ -603,7 +603,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Skip", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Skip", ex.Message);
             }
             finally
             {
@@ -622,14 +622,14 @@ namespace JAXBase.Executor
          * Used to pause the current thread for the specified number of milliseconds.
          * 
          */
-        public static string Sleep(ExecutorCodes eCodes)
+        public static async Task<string> Sleep(ExecutorCodes eCodes)
         {
             try
             {
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Sleep", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Sleep", ex.Message);
             }
             return "";
         }
@@ -640,14 +640,14 @@ namespace JAXBase.Executor
          * SORT
          * 
          */
-        public static string Sort(ExecutorCodes eCodes)
+        public static async Task<string> Sort(ExecutorCodes eCodes)
         {
             try
             {
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Sort", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Sort", ex.Message);
             }
 
             return "";
@@ -730,14 +730,14 @@ namespace JAXBase.Executor
          * SUSPEND
          * 
          */
-        public static string Suspend(string cmdRest)
+        public static async Task<string> Suspend(string cmdRest)
         {
             try
             {
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException($"{thisFile}.Suspend", ex.Message);
+                await AppErrorHandling.HandleException($"{thisFile}.Suspend", ex.Message);
             }
 
             return "";

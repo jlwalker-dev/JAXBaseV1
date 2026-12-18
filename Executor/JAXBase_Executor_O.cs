@@ -17,7 +17,7 @@ namespace JAXBase.Executor
          *      ON SHUTDOWN
          * 
          */
-        public static string On(ExecutorCodes eCodes)
+        public static async Task<string> On(ExecutorCodes eCodes)
         {
             try
             {
@@ -64,7 +64,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return string.Empty;
@@ -76,7 +76,7 @@ namespace JAXBase.Executor
          * OPEN DATABASE
          * 
          */
-        public static string Open(string CmdString)
+        public static async Task<string> Open(string CmdString)
         {
             return string.Empty;
         }
@@ -93,7 +93,7 @@ namespace JAXBase.Executor
          * it finds another case statement, otherwise or an end case.
          * 
          */
-        public static string Otherwise( ExecutorCodes eCodes)
+        public static async Task<string> Otherwise( ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -114,7 +114,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;

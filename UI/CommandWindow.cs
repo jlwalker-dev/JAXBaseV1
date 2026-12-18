@@ -126,7 +126,7 @@ namespace JAXBase.UI
                     JAXLib.StrToFile(command, app.CurrentDS.JaxSettings.Alternate_Name, 1);
                 }
 
-                string compiled = app.JaxCompiler.CompileLine(command, false);
+                string compiled =await app.JaxCompiler.CompileLine(command, false);
                 string output = "";
 
                 // ────────────────────────────────────────────────

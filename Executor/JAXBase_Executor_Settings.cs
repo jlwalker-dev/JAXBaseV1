@@ -625,7 +625,7 @@ namespace JAXBase.Executor
                             }
                             catch (Exception ex)
                             {
-                                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                             }
 
                             // Revert back to the original session and area
@@ -705,7 +705,7 @@ namespace JAXBase.Executor
                             }
                             catch (Exception ex)
                             {
-                                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                             }
                             break;
 
@@ -830,7 +830,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
 
@@ -842,7 +842,7 @@ namespace JAXBase.Executor
             return string.Empty;
         }
 
-        public static JAXObjects.Token GetSettings(AppClass App, string settingName, int idx)
+        public static async Task<JAXObjects.Token> GetSettings(AppClass App, string settingName, int idx)
         {
             JAXObjects.Token answer = new();
 
@@ -1055,7 +1055,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return answer;

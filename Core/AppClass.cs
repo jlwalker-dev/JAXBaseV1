@@ -233,6 +233,7 @@ namespace JAXBase.Core
                     InCompileClass = "";
                     InCompileProc = "";
                     InCompileFileProc = "";
+                    InCompileErrorCount = 0;
                 }
             }
         }
@@ -243,9 +244,10 @@ namespace JAXBase.Core
         public string InCompileClass = "";       // Procedure being compiled
         public string InCompileProc = "";       // Procedure being compiled
         public string InCompileFileProc = "";   // File.Class.Proc being compiled
+        public int InCompileErrorCount = 0;     // Number of errors in compile
 
 
-        
+
         public LoopClass LastLocate = new();    // Used by the Continue command
 
         public List<string> WithHold = [];

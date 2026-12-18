@@ -14,7 +14,7 @@ namespace JAXBase.Compiler
          * USE cDbName!Table [IN nWorkArea] [ALIAS cAlias] [WHERE lExpression] [NOUPDATE]
          * 
          */
-        public static string Until(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Until(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -26,7 +26,7 @@ namespace JAXBase.Compiler
 
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
 
@@ -45,7 +45,7 @@ namespace JAXBase.Compiler
          * UPDATE FROM nWorkArea | cAlias TO SQLTable
          * 
          */
-        public static string Update(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Update(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
             try
@@ -67,7 +67,7 @@ namespace JAXBase.Compiler
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
             return result;
@@ -84,7 +84,7 @@ namespace JAXBase.Compiler
          * USE cDbName!Table [IN nWorkArea] [ALIAS cAlias] [WHERE lExpression] [NOUPDATE]
          * 
          */
-        public static string Use(JAXBase_Compiler jbc, string cmdLine)
+        public static async Task<string> Use(JAXBase_Compiler jbc, string cmdLine)
         {
             string result = string.Empty;
 
@@ -94,7 +94,7 @@ namespace JAXBase.Compiler
 
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
                 result = string.Empty;
             }
 

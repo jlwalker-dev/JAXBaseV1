@@ -10,7 +10,7 @@ namespace JAXBase.Executor
          * FINALLY
          * 
          */
-        public static string Finally(ExecutorCodes eCodes)
+        public static async Task<string> Finally(ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -23,7 +23,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -35,7 +35,7 @@ namespace JAXBase.Executor
          * FLUSH
          * 
          */
-        public static string Flush(string cmdRest)
+        public static async Task<string> Flush(string cmdRest)
         {
             string result = string.Empty;
 
@@ -44,7 +44,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -149,7 +149,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -161,7 +161,7 @@ namespace JAXBase.Executor
          * FOREACH
          * 
          */
-        public static string ForEach(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> ForEach(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -171,7 +171,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
@@ -182,7 +182,7 @@ namespace JAXBase.Executor
          * FREE
          * 
          */
-        public static string Free(JAXBase_Executor jbe, ExecutorCodes eCodes)
+        public static async Task<string> Free(JAXBase_Executor jbe, ExecutorCodes eCodes)
         {
             string result = string.Empty;
 
@@ -191,7 +191,7 @@ namespace JAXBase.Executor
             }
             catch (Exception ex)
             {
-                AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
             }
 
             return result;
