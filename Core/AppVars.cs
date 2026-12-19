@@ -1312,6 +1312,7 @@ namespace JAXBase.Core
         {
             GenericClass result = new();
             result.Result.Element.Value = "U";
+            string expr = "";
 
             try
             {
@@ -1324,7 +1325,7 @@ namespace JAXBase.Core
                 // The expression must be a character string
                 if (answer.Element.Type.Equals("C") == false) throw new Exception("11|");
 
-                string expr = answer.AsString().Trim();
+                expr = answer.AsString().Trim();
 
                 // Macro expansion
                 if (expr.Contains('&'))
@@ -1338,7 +1339,7 @@ namespace JAXBase.Core
             }
             catch (Exception ex)
             {
-                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message);
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message+$" - Expression {expr}");
             }
 
             // Return the token
@@ -1449,8 +1450,14 @@ namespace JAXBase.Core
                                 // set up the parameter list
                                 for (int j = 1; j < varInfo.Count; j++)
                                 {
-                                    // solve the math string for this parameter
-                                    GenericClass gc = await Program.CurrentApp.JaxMath.SolveMath(varInfo[j]);
+                                // solve the math string for this parameter
+
+                                if (varInfo[j].StartsWith('_'))
+                                {
+                                    int iii = 0;
+                                }
+
+                                GenericClass gc = await Program.CurrentApp.JaxMath.SolveMath(varInfo[j]);
                                     ParameterClass c = new();
                                     c.token.CopyFrom(gc.Value);
                                     c.Type = "T";
