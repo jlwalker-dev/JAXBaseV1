@@ -52,7 +52,7 @@ namespace JAXBase.Compiler
                             _ => throw new Exception("9999|")
                         };
 
-                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + mType + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "XX0", []);
+                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + mType + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "XX0", []);
                     }
                     else
                     {
@@ -146,12 +146,12 @@ namespace JAXBase.Compiler
                             if ((" " + cmdRest).Contains(" to array ", StringComparison.OrdinalIgnoreCase))
                             {
                                 // COPY TO ARRAY
-                                result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "A" + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "TO2,FV3,SC0,FR0,WH0", ["nooptimize"]);
+                                result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "A" + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "TO2,FV3,SC0,FR0,WH0", ["nooptimize"]);
                             }
                             else if ((" " + cmdRest).Contains(" to file ", StringComparison.OrdinalIgnoreCase))
                             {
                                 // COPY TO <SQL/File>
-                                result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "T" + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "TO8,FV3,SC0,FR0,WH0,TY2", ["nooptimize"]);
+                                result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "T" + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "TO8,FV3,SC0,FR0,WH0,TY2", ["nooptimize"]);
                             }
                             else
                                 throw new Exception("10||Unkown copy command " + token.ToUpper());
@@ -242,13 +242,13 @@ namespace JAXBase.Compiler
                 case "cursor":
                 case "table":
                     if (cmdRest.Contains(" FROM ARRAY ", StringComparison.OrdinalIgnoreCase))
-                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + token[..1].ToUpper() + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "XX0,FM0", []);
+                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + token[..1].ToUpper() + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "XX0,FM0", []);
                     else
-                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + token[..1].ToUpper() + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "XX0,TB0", []);
+                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + token[..1].ToUpper() + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "XX0,TB0", []);
                     break;
 
                 default:    // Open the table designer
-                    result = string.Empty + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdRest, "X00", []);
+                    result = string.Empty + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdRest, "X00", []);
                     break;
             }
 

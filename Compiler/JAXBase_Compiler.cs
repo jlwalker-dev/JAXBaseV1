@@ -62,6 +62,7 @@ namespace JAXBase.Compiler
          * Parse the rest of a normal command
          *
          * 000 - Empty location
+         * AL0 - ALIAS Lit/(Expr)
          * AS0 - AS expr
          * AS1 - AS Lit/Expr
          * AT0 - AT row,col
@@ -121,7 +122,7 @@ namespace JAXBase.Compiler
          * TO7 - 
          * TO8 - TO DEBUG | TO FILE filename
          * TO9 - TO row,col
-         * TO* - TO expr,expr
+         * TO* - TO Literal|(expr),Literal|(expr)...
          * TO# - TO literal to EOL
          * TY0 - TYPE C|D|T|N|F|I|B|Y|L
          * TY1 - TYPE XLS|XL5|XLSX|CALC
@@ -163,10 +164,11 @@ namespace JAXBase.Compiler
                 textCmd = Program.CurrentApp.ActiveLanguagePack.RevCommandParts.TryGetValue("text", out t) ? t : "text";
             }
 
+            // Is there a tab in the command?
             if (cmdRest.Contains('\t'))
             {
-                // Need to see if tab is in a quote and if not,
-                // replace it with a space to avoid problems with parsing
+                // Need to see if tab is in a quote and if not, replace
+                // it with a space to avoid problems with parsing
                 for(int i=0; i < cmdRest.Length; i++)
                 {
                     if ("'\"[".Contains(cmdRest[i]))
@@ -308,7 +310,7 @@ namespace JAXBase.Compiler
                 "scatter" => await Generic_Parser(cmdRest, "FV3,TO6", ["memo", "blank", "default"]),
                 "seek" => await Generic_Parser(cmdRest, "XX*,OR0,IN0,SS0", ["ascending|descending"]),
                 "select" => await JAXBase_Compiler_S.Select(this, cmdRest),
-                "set" => await Key_Parser(cmdRest, JAXLanguageLists.SetCommands, "XX0,SI0,IN0,SS0,AT0,TO3,WT2", []),
+                "set" => await Key_Parser(cmdRest, JAXLanguageLists.SetCommands, "XX0,SI0,IN0,SS0,AT0,TO*,WT2", []),
                 "skip" => await Generic_Parser(cmdRest, "XX*,IN0,SS0", []),
                 "sort" => await JAXBase_Compiler_S.Sort(this, cmdRest),
                 "store" => BreakStoreStatement(cmdRest),
@@ -1087,7 +1089,7 @@ namespace JAXBase.Compiler
                     {
                         //result = Program.CurrentApp.CompilerXRef["CS"].ToString() + key.ToUpper() + AppClass.stmtDelimiter + Generic_Parser(cmdRest, ParseInfo, Flags);
                         // Remove all lower case letters leaving the one upper case which is the key flag
-                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + JAXLib.ChrTran(key, "abcdefghijklmnopqrstuvwxyz", "") + AppClass.stmtDelimiter + Generic_Parser(cmdRest, ParseInfo, Flags);
+                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + JAXLib.ChrTran(key, "abcdefghijklmnopqrstuvwxyz", "") + AppClass.stmtDelimiter + await Generic_Parser(cmdRest, ParseInfo, Flags);
                     }
                     else
                         result = await Generic_Parser(cmdRest, ParseInfo, Flags);
@@ -1968,16 +1970,25 @@ namespace JAXBase.Compiler
                     {
                         if (code["session"].Length > 0) throw new Exception("10||Cannot redefine DATASESSION definition");
                         if (allowed.Contains("SS") == false) throw new Exception("10||Unexpected DATASESSION clause");
+
+                        cmdRest = GetNextLiteralOrExpression(cmdRest, "", out cmdOut);
+                        code["session"] = cmdOut;
                     }
                     else if (s.Equals("alias", StringComparison.OrdinalIgnoreCase))
                     {
                         if (code["alias"].Length > 0) throw new Exception("10||Cannot redefine ALIAS definition");
                         if (allowed.Contains("AL") == false) throw new Exception("10||Unexpected ALIAS clause");
+
+                        cmdRest = GetNextLiteralOrExpression(cmdRest, "", out cmdOut);
+                        code["alias"] = cmdOut;
                     }
                     else if (s.Equals("index", StringComparison.OrdinalIgnoreCase))
                     {
                         if (code["index"].Length > 0) throw new Exception("10||Cannot redefine INDEX definition");
                         if (allowed.Contains("IX") == false) throw new Exception("10||Unexpected INDEX clause");
+
+                        cmdRest = GetNextLiteralOrExpression(cmdRest, "", out cmdOut);
+                        code["index"] = cmdOut;
                     }
                     else if (s.Equals("at", StringComparison.OrdinalIgnoreCase))
                     {
@@ -2718,6 +2729,17 @@ namespace JAXBase.Compiler
                 cmdRest = StatementBreak_VarList(allowed, flags, cmdRest, out cmdOut);
             else if (allowed.Contains("TG3") || allowed.Contains("TO3") || allowed.Contains("TO0"))
                 cmdRest = GetNameLiteralOrExpression(cmdRest, ", ", out cmdOut);
+            else if (allowed.Contains("TO*"))
+            {
+                // TO Lit|(Expr), Lit|(Expr) ...
+                cmdRest = GetNextLiteralOrExpression(cmdRest, ", ", out cmdOut);
+                while (cmdRest.Length > 0 && cmdRest[0] == ',')
+                {
+                    cmdRest = cmdRest[1..].Trim();
+                    cmdRest = GetNextLiteralOrExpression(cmdRest, ", ", out string next);
+                    cmdOut += AppClass.expDelimiter + next;
+                }
+            }
             else if (allowed.Contains("TO4"))
             {
                 cmdRest = GetNextExpression(cmdRest, ", ", out cmdOut);
