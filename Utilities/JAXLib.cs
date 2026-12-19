@@ -10,7 +10,6 @@ using JAXBase.UI.Dialogs;
 using Microsoft.VisualBasic;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 namespace JAXBase.Utilities
 {
     public class JAXLib

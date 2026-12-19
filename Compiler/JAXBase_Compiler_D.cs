@@ -308,7 +308,7 @@ namespace JAXBase.Compiler
                         break;
 
                     case "form":    // DO FORM FormName | ? [NAME VarName [LINKED]] [WITH cParameterList] [TO VarName] [NOREAD] [NOSHOW]
-                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "F" + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdLine, "NM0,WT0,TO0", ["noread", "noshow", "linked"]);
+                        result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "F" + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdLine, "NM0,WT0,TO0", ["noread", "noshow", "linked"]);
                         break;
 
                     case "case":    // DO CASE
@@ -328,7 +328,7 @@ namespace JAXBase.Compiler
                             result = Program.CurrentApp.CompilerXRef["CS"].ToString() + AppLoop.AddLoop("U");
                         }
                         else
-                            result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "P" + AppClass.stmtDelimiter + jbc.Generic_Parser(cmdLine, "XX0,IN0,WT3", ["noread", "noshow", "linked"]); // Just expressions after with
+                            result = Program.CurrentApp.CompilerXRef["CS"].ToString() + "P" + AppClass.stmtDelimiter + await jbc.Generic_Parser(cmdLine, "XX0,IN0,WT3", ["noread", "noshow", "linked"]); // Just expressions after with
 
                         break;
                 }
