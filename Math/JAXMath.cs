@@ -1159,7 +1159,7 @@ namespace JAXBase.Math
                             // ------------------------------------
                             //}
                         }
-                        else if (JAXLib.InList(_rpn, "`ACLASS", "`ACLASS", "`ACOPY", "`ADATABASES", "`ADBOBJECTS", "`ADDBS", "`ADDPROPERTY", "`ADEL", "`ADIR", "`ADLLS", "`ADOCKSTATE", "`AELEMENT", "`AERROR", "`AEVENTS",
+                        else if (JAXLib.InList(_rpn, "`ACLASS", "`ACLASS", "`ACOPY", "`ADATABASES", "`ADBOBJECTS", "`ADDBS", "`ADDPROPERTY", "`ADDOBJECT", "`ADEL", "`ADIR", "`ADLLS", "`ADOCKSTATE", "`AELEMENT", "`AERROR", "`AEVENTS",
                             "`AFIELDS", "`AFONT", "`AGETCLASS", "`AGETFILEVERSION", "`AINS", "`AINSTANCE", "`ALEN", "`ALINES", "`AMEMBERS", "`AMOUSEOBJ", "`ANETRECOURCES", "`APRINTERS", "`APROCINFO", "`ASCAN",
                             "`ASELOBJ", "`ASESSIONS", "`ASORT", "`ASQLHANDLES", "`ASTACKINFO", "`ASUBSCRIPT", "`ATAGINFO", "`AUSED", "`AVCXCLASSES", "`REMOVEPROPERTY", "`OBJTOJSON", "`OBJTOCLIENT"))
                         {
@@ -1522,7 +1522,7 @@ namespace JAXBase.Math
             int row = -1;
             int col = -1;
 
-            string sVar = rpn[0].AsString().TrimStart('_');
+            string sVar = rpn[0].AsString(); //.TrimStart('_');
             tk = await AppVars.GetVarToken(sVar, true);
 
             if (tk.TType.Equals("U"))
