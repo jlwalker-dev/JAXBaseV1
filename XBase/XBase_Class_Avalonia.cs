@@ -22,6 +22,7 @@ using Avalonia.Media;
 using JAXBase.Core;
 using JAXBase.Language;
 using JAXBase.Utilities;
+using NBitcoin;
 using System.Reflection;
 
 namespace JAXBase.XBase
@@ -104,29 +105,46 @@ namespace JAXBase.XBase
             {
                 // Top and bottom absolute - adjust height by deltaY
                 //SetProperty("Height", System.Math.Max(0, MyObj.Height + DeltaY),0).Wait();
-                double height = System.Math.Max(0, MyObj.Height + DeltaY);
+                double height = MyObj.Height + DeltaY;
+
+                if (DeltaY < 0)
+                {
+                    if (currentHeight + DeltaY < 1)
+                    {
+                        currentHeight = 1;
+                        DeltaY = 0;
+                    }
+                }
+
                 currentHeight += DeltaY;
 
-                if (DeltaY < 0 || currentHeight > 0)
-                    MyObj.Height = height;
-                //AppIO.DebugLog($">>>>>    MyObj.Height={height}");
+                MyObj.Height = height;
             }
             else if (bottomAbs)
             {
                 // Bottom absolute - adjust top by deltaY
-                double top = System.Math.Max(me.originalTop, Avalonia.Controls.Canvas.GetTop(MyObj) + DeltaY);
+                //double top = System.Math.Max(me.originalTop, Avalonia.Controls.Canvas.GetTop(MyObj) + DeltaY);
+                double top = Avalonia.Controls.Canvas.GetTop(MyObj) + DeltaY;
                 currentTop += DeltaY;
 
-                if (DeltaY < 0 || currentTop > me.originalTop)
-                    Avalonia.Controls.Canvas.SetTop(MyObj, top);
-
-                //AppIO.DebugLog($">>>>>    MyObj.Top={top}");
+                //if (DeltaY < 0 || currentTop > me.originalTop)
+                Avalonia.Controls.Canvas.SetTop(MyObj, top);
             }
 
             if (leftAbs && rightAbs)
             {
                 // Left and right absolute - adjust width by deltaX
-                double width = System.Math.Max(0, MyObj.Width + DeltaX);
+                double width = MyObj.Width + DeltaX;
+
+                if (DeltaX < 0)
+                {
+                    if (currentWidth - DeltaX < 1)
+                    {
+                        currentWidth = 1;
+                        DeltaX = 0;
+                    }
+                }
+
                 currentWidth += DeltaX;
 
                 if (DeltaX < 0 || currentWidth >= 0)
@@ -137,7 +155,7 @@ namespace JAXBase.XBase
             else if (rightAbs)
             {
                 // Right absolute - adjust left by deltaX
-                double left = System.Math.Max(0, Avalonia.Controls.Canvas.GetLeft(MyObj) + DeltaX);
+                double left = Avalonia.Controls.Canvas.GetLeft(MyObj) + DeltaX;
                 double deltaX = 0;
 
                 if (DeltaX < 0)
@@ -152,15 +170,14 @@ namespace JAXBase.XBase
 
                 if (DeltaX < 0)
                 {
-                    if (currentLeft > 0)
+                    if (currentLeft > 1)
                         MyObj.SetValue(Avalonia.Controls.Canvas.LeftProperty, left);
                     else
-                        MyObj.SetValue(Avalonia.Controls.Canvas.LeftProperty, 0);
-
-                    if (currentLeft < 0)
                     {
-                        MyObj.Width = System.Math.Max(0, MyObj.Width + deltaX);
-                        //AppIO.DebugLog($">>>>>    Adjusting width by deltaX={deltaX} due to left boundary. New width={MyObj.Width} MinWidth={MyObj.MinWidth}");
+                        MyObj.SetValue(Avalonia.Controls.Canvas.LeftProperty, 1);
+
+                        if (currentLeft < 1)
+                            MyObj.Width = System.Math.Max(1, MyObj.Width + deltaX);
                     }
                 }
                 else
@@ -170,13 +187,7 @@ namespace JAXBase.XBase
                     else
                         MyObj.SetValue(Avalonia.Controls.Canvas.LeftProperty, left);
                 }
-
-                //AppIO.DebugLog($">>>>>    MyObj.Left={left}");
             }
-
-            //Rect boundX = MyObj.Bounds;
-            //AppIO.DebugLog($">>>>>    MyObj.Bounds after applying anchor: ({boundX.X}x, {boundX.Y}y, {boundX.Width}w, {boundX.Height}h)");
-            //AppIO.DebugLog("---------------------------------------------------------------------\r\n\r\n");
         }
 
 
@@ -721,7 +732,7 @@ namespace JAXBase.XBase
             AppIO.DebugLog($"      Reapplying {jow.JOWName} values");
 
             // Use the same pattern as SetProperty for consistency
-            if (jow.thisObject.UserProperties.TryGetValue(JAXLanguageLists.GetWord("left","REVPEMS"), out JAXObjects.Token? valueLeft))
+            if (jow.thisObject.UserProperties.TryGetValue(JAXLanguageLists.GetWord("left", "REVPEMS"), out JAXObjects.Token? valueLeft))
                 Avalonia.Controls.Canvas.SetLeft(jow.avaloniaObject, valueLeft.AsDouble());
 
             if (jow.thisObject.UserProperties.TryGetValue(JAXLanguageLists.GetWord("top", "REVPEMS"), out JAXObjects.Token? valueTop))

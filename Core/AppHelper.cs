@@ -36,6 +36,7 @@ using System.Data;
 using System.Runtime.InteropServices;
 using System.Text;
 using static JAXBase.Core.AppClass;
+using Avalonia.Input;
 
 namespace JAXBase.Core
 {
@@ -77,7 +78,7 @@ namespace JAXBase.Core
                 }
             }
             else
-                result= false;  // Blank names not allowed
+                result = false;  // Blank names not allowed
 
             return result;
         }
@@ -2676,6 +2677,33 @@ namespace JAXBase.Core
             }
 
             return result;
+        }
+
+
+        // Convert most characters to an Avalonia.Input.Key
+        // with no concern for case.
+        public static Avalonia.Input.Key CharToKey(char c)
+        {
+            c = char.ToUpperInvariant(c);
+
+            return c switch
+            {
+                >= 'A' and <= 'Z' => (Key)(Key.A + (c - 'A')),
+                >= '0' and <= '9' => (Key)(Key.D0 + (c - '0')),
+                '+' => Key.OemPlus,
+                '-' => Key.OemMinus,
+                '=' => Key.OemPlus,
+                ',' => Key.OemComma,
+                '.' => Key.OemPeriod,
+                '/' => Key.Oem2,
+                '\\' => Key.Oem5,
+                ';' => Key.Oem1,
+                '\'' => Key.Oem7,
+                '[' => Key.Oem4,
+                ']' => Key.Oem6,
+                '`' => Key.Oem3,
+                _ => Key.None
+            };
         }
     }
 }

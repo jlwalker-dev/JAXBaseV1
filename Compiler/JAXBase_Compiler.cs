@@ -324,7 +324,7 @@ namespace JAXBase.Compiler
                 "until" => await JAXBase_Compiler_U.Until(this, cmdRest),
                 "update" => await JAXBase_Compiler_U.Update(this, cmdRest),
                 "use" => await Generic_Parser(cmdRest, "XX0,IN0,AL0,IX1", ["again", "shared|exclusive", "noupdate"]),
-                "wait" => await Key_Parser(cmdRest, ["", "Window"], "XX*,TO0,TI0,WI0", ["nowait", "clear|noclear"]),
+                "wait" => await Generic_Parser(cmdRest, "XX*,TO0,TI0,WI0", ["nowait", "clear|noclear", "window"]),
                 "with" => await Struct_Parser(cmdRest, "WH", "XX7", []),
                 "zap" => await Generic_Parser(cmdRest, "IN0,SS0", []),
                 "?" => await Generic_Parser(cmdRest, "XX3", []),

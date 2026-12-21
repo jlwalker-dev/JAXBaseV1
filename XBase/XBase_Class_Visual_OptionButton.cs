@@ -195,11 +195,12 @@ namespace JAXBase.XBase
             {
                 // Get the property and fill in the value
                 //returnToken.CopyFrom(UserProperties[propertyName]);
+                result = 1;
 
                 switch (propertyName)
                 {
+                    case "caption":
                     case "height":
-                        result = 1; // Can't rely on height of control due to word wrap
                         break;
 
                     default:

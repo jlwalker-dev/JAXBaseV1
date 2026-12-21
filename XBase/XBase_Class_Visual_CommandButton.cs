@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using JAXBase.Core;
 using JAXBase.Utilities;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace JAXBase.XBase
 {
@@ -64,6 +65,58 @@ namespace JAXBase.XBase
             }
         }
 
+        /*------------------------------------------------------------------------------------------*
+ * GetProperty method returns 
+ *      0 = Successfully returning value
+ *     -1 = Error code
+ *------------------------------------------------------------------------------------------*/
+        public override async Task<JAXObjects.Token> GetProperty(string propertyName, int idx)
+        {
+            int result = 0;
+            JAXObjects.Token returnToken = new();
+            propertyName = propertyName.ToLower();
+
+            if (UserProperties.ContainsKey(propertyName))
+            {
+                // Get the property and fill in the value
+                //returnToken.CopyFrom(UserProperties[propertyName]);
+                result = 1;
+
+                switch (propertyName)
+                {
+                    case "caption":
+                    case "height":
+                        break;
+
+                    default:
+                        // Process standard properties
+                        returnToken = await base.GetProperty(propertyName, idx);
+                        result = returnToken.Element.IsNull() ? 1 : 0;
+                        break;
+                }
+
+                if (JAXLib.Between(result, 1, 10))
+                {
+                    result = 0;
+                    returnToken.CopyFrom(UserProperties[propertyName]); //returnToken.Element.Value = UserProperties[propertyName].Element.Value;
+                }
+            }
+            else
+                result = 1559;
+
+            if (result > 10)
+            {
+                _AddError(result, 0, string.Empty, Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure);
+                if (string.IsNullOrWhiteSpace(Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].Procedure))
+                    AppErrorHandling.SetError(result, $"{result}|", string.Empty);
+
+                returnToken.Element.MakeNull();
+            }
+            else
+                result = 0;
+
+            return returnToken;
+        }
 
         /*------------------------------------------------------------------------------------------*
          * Handle the commmon properties by calling the base and then
@@ -159,7 +212,50 @@ namespace JAXBase.XBase
 
                         case "caption":
                             if (tk.Element.Type.Equals("C"))
-                                btn.Content = SetHotKey(tk.AsString());
+                            {
+                                string btnCap = tk.AsString().Replace("_", ""); // Kill all underscores
+                                btnCap = tk.AsString().Replace("\\<", "_");     // Replace \< with _
+                                btn.Content = btnCap;                           // Set the caption
+
+
+                                // We use a TextBlock to set up the content for the button
+                                TextBlock textBlock = new TextBlock()
+                                {
+                                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                                    FontSize = UserProperties["fontsize"].AsInt()
+                                };
+
+                                int index = btnCap.IndexOf('_');
+                                if (index >= 0 && index + 1 < btnCap.Length)
+                                {
+                                    // Character after the underscore is the access key
+                                    Avalonia.Input.Key k = AppHelper.CharToKey(btnCap[index + 1]);
+                                    if (k != Avalonia.Input.Key.None)
+                                        btn.HotKey = new KeyGesture(k, KeyModifiers.Alt);
+
+                                    // Text before the underscore
+                                    if (index > 0)
+                                        textBlock.Inlines!.Add(new Avalonia.Controls.Documents.Run(btnCap[..index]));
+
+                                    // Underline the letter *after* the underscore
+                                    var underlinedRun = new Avalonia.Controls.Documents.Run(btnCap.Substring(index + 1, 1))
+                                    {
+                                        TextDecorations = Avalonia.Media.TextDecorations.Underline
+                                    };
+                                    textBlock.Inlines!.Add(underlinedRun);
+
+                                    // Text after the underlined letter
+                                    if (index + 2 < btnCap.Length)
+                                        textBlock.Inlines.Add(new Avalonia.Controls.Documents.Run(btnCap[(index + 2)..]));
+                                }
+                                else
+                                {
+                                    textBlock.Text = btnCap;
+                                }
+
+                                btn.Content = textBlock;
+                            }
                             else
                                 result = 11;
                             break;
@@ -457,7 +553,7 @@ namespace JAXBase.XBase
                 [
                 "alignment,n,2","anchor,n,0","autosize,l,false",
                 "backcolor,R,16777215","BaseClass,C!,commandbutton","bordercolor,R,0","borderstyle,n,0","borderwidth,n,2",
-                "caption,c,Option1","Class,C!,commandbutton","ClassLibrary,C!,","Comment,C,","controlsource,c,",
+                "caption,c,Command","Class,C!,commandbutton","ClassLibrary,C!,","Comment,C,","controlsource,c,",
                 "disabledpicture,c,","downpicture,c,",
                 "Enabled,L,true",
                 "FontBold,L,false","FontItalic,L,false","FontName,C,Arial","FontSize,N,9","forcolor,R,0",
