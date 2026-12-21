@@ -1,33 +1,40 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using JAXBase.Core;
+using JAXBase.Utilities;
 
 namespace JAXBase.UI.Dialogs
 {
-    public class AvaloniaWaitWindow : Window
+    public class AvaloniaWaitWindow : Avalonia.Controls.Window
     {
-        private readonly TextBlock _messageTextBlock;
-        private readonly DispatcherTimer? _timeoutTimer;
+        private readonly Avalonia.Controls.TextBlock _messageTextBlock;
+        private readonly Avalonia.Threading.DispatcherTimer? _timeoutTimer;
         private readonly TaskCompletionSource<string> _tcs = new();
         private string _returnValue = string.Empty;
 
+        private Avalonia.Controls.Canvas? _workspaceCanvas;
+        private Avalonia.Controls.Border? _captureOverlay;
+        private readonly List<(Avalonia.Controls.Control ctrl, bool wasHitTestVisible)> _savedHitTest = new();
+
         public AvaloniaWaitWindow(string msgText, int row, int col, int timeoutSeconds)
         {
-            this.WindowDecorations = WindowDecorations.None;
-            this.Background = new SolidColorBrush(Avalonia.Media.Color.FromRgb(255, 255, 192));
+            this.WindowDecorations = Avalonia.Controls.WindowDecorations.None;
+            this.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromRgb(255, 255, 192));
             this.Topmost = true;
             this.ShowInTaskbar = false;
             this.MinWidth = 180;
             this.MinHeight = 60;
-            this.Padding = new Thickness(12);
-            this.WindowStartupLocation = WindowStartupLocation.Manual;
+            this.Padding = new Avalonia.Thickness(12);
+            this.WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.Manual;
             this.BorderBrush = Avalonia.Media.Brushes.Gray;
-            this.BorderThickness = new Thickness(1);
+            this.BorderThickness = new Avalonia.Thickness(1);
             this.Focusable = true;
 
-            _messageTextBlock = new TextBlock
+            _messageTextBlock = new Avalonia.Controls.TextBlock
             {
                 Text = msgText,
                 TextAlignment = Avalonia.Media.TextAlignment.Center,
@@ -45,12 +52,10 @@ namespace JAXBase.UI.Dialogs
             if (primary != null)
             {
                 double screenWidth = primary.WorkingArea.Width;
-                this.Position = new PixelPoint((int)(screenWidth - this.Width - 30), 20);
+                this.Position = new Avalonia.PixelPoint((int)(screenWidth - this.Width - 30), 20);
 
                 if (row >= 0 && col >= 0)
-                {
-                    this.Position = new PixelPoint((int)(40 + col * 8), (int)(40 + row * 24));
-                }
+                    this.Position = new Avalonia.PixelPoint((int)(40 + col * 8), (int)(40 + row * 24));
             }
 
             this.KeyDown += OnKeyDownHandler;
@@ -61,16 +66,103 @@ namespace JAXBase.UI.Dialogs
 
             if (timeoutSeconds > 0)
             {
-                _timeoutTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(timeoutSeconds) };
+                _timeoutTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(timeoutSeconds) };
                 _timeoutTimer.Tick += (_, _) => { _returnValue = string.Empty; CloseWindow(); };
                 _timeoutTimer.Start();
             }
         }
 
+        private void AttachCaptureOverlay()
+        {
+            Avalonia.Controls.Window? main = null;
+            if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+                main = desktop.MainWindow;
+            if (main == null && JAXApp.MainWindowInstance != null)
+                main = JAXApp.MainWindowInstance;
+
+            if (main is not MainWindow mw)
+            {
+                AppIO.DebugLog("Wait overlay: MainWindow not found");
+                return;
+            }
+
+            _workspaceCanvas = mw._workspaceCanvas;
+            if (_workspaceCanvas == null)
+            {
+                AppIO.DebugLog("Wait overlay: canvas is null");
+                return;
+            }
+
+            // Disable hit-testing on everything else so the overlay is guaranteed to receive the click
+            _savedHitTest.Clear();
+            foreach (var child in _workspaceCanvas.Children)
+            {
+                if (child is Avalonia.Controls.Control c)
+                {
+                    _savedHitTest.Add((c, c.IsHitTestVisible));
+                    c.IsHitTestVisible = false;
+                }
+            }
+
+            _captureOverlay = new Avalonia.Controls.Border
+            {
+                Background = Avalonia.Media.Brushes.Transparent,
+                IsHitTestVisible = true,
+                ZIndex = 1000000,
+                Width = _workspaceCanvas.Bounds.Width,
+                Height = _workspaceCanvas.Bounds.Height
+            };
+
+            _captureOverlay.PointerPressed += (_, e) =>
+            {
+                AppIO.DebugLog("Wait overlay: PointerPressed received");
+                _returnValue = string.Empty;
+                CloseWindow();
+                e.Handled = true;
+            };
+
+            _captureOverlay.KeyDown += (_, e) =>
+            {
+                if (e.Key is Avalonia.Input.Key.LeftShift or Avalonia.Input.Key.RightShift or
+                               Avalonia.Input.Key.LeftCtrl or Avalonia.Input.Key.RightCtrl or
+                               Avalonia.Input.Key.LeftAlt or Avalonia.Input.Key.RightAlt or
+                               Avalonia.Input.Key.CapsLock or Avalonia.Input.Key.NumLock)
+                    return;
+
+                char ch = GetCharFromKey(e.Key, e.KeyModifiers);
+                _returnValue = ch != '\0' ? ch.ToString() : string.Empty;
+                CloseWindow();
+                e.Handled = true;
+            };
+
+            _workspaceCanvas.Children.Add(_captureOverlay);
+            Avalonia.Controls.Canvas.SetLeft(_captureOverlay, 0);
+            Avalonia.Controls.Canvas.SetTop(_captureOverlay, 0);
+
+            AppIO.DebugLog($"Wait overlay attached. Canvas size={_workspaceCanvas.Bounds.Width}x{_workspaceCanvas.Bounds.Height}, children={_workspaceCanvas.Children.Count}");
+        }
+
+        private void DetachCaptureOverlay()
+        {
+            if (_workspaceCanvas != null && _captureOverlay != null)
+                _workspaceCanvas.Children.Remove(_captureOverlay);
+
+            // Restore hit-testing
+            foreach (var (ctrl, was) in _savedHitTest)
+                ctrl.IsHitTestVisible = was;
+
+            _savedHitTest.Clear();
+            _captureOverlay = null;
+            _workspaceCanvas = null;
+            AppIO.DebugLog("Wait overlay detached");
+        }
+
         private void OnKeyDownHandler(object? sender, Avalonia.Input.KeyEventArgs e)
         {
-            if (e.Key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or
-                         Key.LeftAlt or Key.RightAlt or Key.CapsLock or Key.NumLock)
+            if (e.Key is Avalonia.Input.Key.LeftShift or Avalonia.Input.Key.RightShift or
+                         Avalonia.Input.Key.LeftCtrl or Avalonia.Input.Key.RightCtrl or
+                         Avalonia.Input.Key.LeftAlt or Avalonia.Input.Key.RightAlt or
+                         Avalonia.Input.Key.CapsLock or Avalonia.Input.Key.NumLock)
                 return;
 
             char ch = GetCharFromKey(e.Key, e.KeyModifiers);
@@ -78,21 +170,22 @@ namespace JAXBase.UI.Dialogs
             CloseWindow();
         }
 
-        private static char GetCharFromKey(Key key, KeyModifiers modifiers)
+        private static char GetCharFromKey(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers)
         {
-            if (key >= Key.A && key <= Key.Z)
+            if (key >= Avalonia.Input.Key.A && key <= Avalonia.Input.Key.Z)
             {
-                char c = (char)('a' + (key - Key.A));
-                if ((modifiers & KeyModifiers.Shift) != 0) c = char.ToUpper(c);
+                char c = (char)('a' + (key - Avalonia.Input.Key.A));
+                if ((modifiers & Avalonia.Input.KeyModifiers.Shift) != 0) c = char.ToUpper(c);
                 return c;
             }
-            if (key >= Key.D0 && key <= Key.D9) return (char)('0' + (key - Key.D0));
+            if (key >= Avalonia.Input.Key.D0 && key <= Avalonia.Input.Key.D9)
+                return (char)('0' + (key - Avalonia.Input.Key.D0));
 
             return key switch
             {
-                Key.Enter => '\r',
-                Key.Space => ' ',
-                Key.Escape => '\x1B',
+                Avalonia.Input.Key.Enter => '\r',
+                Avalonia.Input.Key.Space => ' ',
+                Avalonia.Input.Key.Escape => '\x1B',
                 _ => '\0'
             };
         }
@@ -100,6 +193,7 @@ namespace JAXBase.UI.Dialogs
         private void CloseWindow()
         {
             _timeoutTimer?.Stop();
+            DetachCaptureOverlay();
             _tcs.TrySetResult(_returnValue);
             Close();
         }
@@ -109,10 +203,11 @@ namespace JAXBase.UI.Dialogs
         public Task<string> ShowAndWaitAsync()
         {
             this.Show();
+            // Attach after Show so canvas Bounds are valid
+            AttachCaptureOverlay();
             return _tcs.Task;
         }
     }
-
 
     // =================================================================================
     public enum MessageBoxButtons
@@ -375,6 +470,4 @@ namespace JAXBase.UI.Dialogs
             _ => string.Empty
         };
     }
-
 }
-

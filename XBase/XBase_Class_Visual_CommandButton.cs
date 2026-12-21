@@ -213,48 +213,8 @@ namespace JAXBase.XBase
                         case "caption":
                             if (tk.Element.Type.Equals("C"))
                             {
-                                string btnCap = tk.AsString().Replace("_", ""); // Kill all underscores
-                                btnCap = tk.AsString().Replace("\\<", "_");     // Replace \< with _
-                                btn.Content = btnCap;                           // Set the caption
-
-
-                                // We use a TextBlock to set up the content for the button
-                                TextBlock textBlock = new TextBlock()
-                                {
-                                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                                    FontSize = UserProperties["fontsize"].AsInt()
-                                };
-
-                                int index = btnCap.IndexOf('_');
-                                if (index >= 0 && index + 1 < btnCap.Length)
-                                {
-                                    // Character after the underscore is the access key
-                                    Avalonia.Input.Key k = AppHelper.CharToKey(btnCap[index + 1]);
-                                    if (k != Avalonia.Input.Key.None)
-                                        btn.HotKey = new KeyGesture(k, KeyModifiers.Alt);
-
-                                    // Text before the underscore
-                                    if (index > 0)
-                                        textBlock.Inlines!.Add(new Avalonia.Controls.Documents.Run(btnCap[..index]));
-
-                                    // Underline the letter *after* the underscore
-                                    var underlinedRun = new Avalonia.Controls.Documents.Run(btnCap.Substring(index + 1, 1))
-                                    {
-                                        TextDecorations = Avalonia.Media.TextDecorations.Underline
-                                    };
-                                    textBlock.Inlines!.Add(underlinedRun);
-
-                                    // Text after the underlined letter
-                                    if (index + 2 < btnCap.Length)
-                                        textBlock.Inlines.Add(new Avalonia.Controls.Documents.Run(btnCap[(index + 2)..]));
-                                }
-                                else
-                                {
-                                    textBlock.Text = btnCap;
-                                }
-
-                                btn.Content = textBlock;
+                                string raw = tk.AsString();
+                                SetHotKey(raw);
                             }
                             else
                                 result = 11;
@@ -426,62 +386,92 @@ namespace JAXBase.XBase
 
 
         // Set the caption and hotkey for the button
-        private string SetHotKey(string caption)
+        // Replace the existing SetHotKey method with this version
+        private void SetHotKey(string caption)
         {
-            string result = caption;
-            char underlineLetter = '\0';
+            string display = caption;
+            Avalonia.Input.Key accessKey = Avalonia.Input.Key.None;
 
-            // get the xbase signal for a hot key
             int index = caption.IndexOf("\\<");
-            if (index >= 0)
+            if (index >= 0 && index + 2 < caption.Length)
             {
-                // pull the hotkey flag and mark the position
-                caption = caption.Replace("\\<", "");
-                underlineLetter = caption[index];
+                display = caption.Replace("\\<", "");
+                char ch = char.ToUpperInvariant(display[index]);
+                accessKey = AppHelper.CharToKey(ch);
             }
 
-            // We use a TextBlock to set up the content for the button
-            TextBlock textBlock = new TextBlock()
+            Avalonia.Controls.TextBlock textBlock = new Avalonia.Controls.TextBlock
             {
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                 FontSize = UserProperties["fontsize"].AsInt()
             };
 
-            if (index >= 0)
+            if (index >= 0 && accessKey != Avalonia.Input.Key.None)
             {
-                // Text before underline
                 if (index > 0)
-                    textBlock.Inlines!.Add(new Avalonia.Controls.Documents.Run(caption.Substring(0, index)));
+                    textBlock.Inlines!.Add(new Avalonia.Controls.Documents.Run(display[..index]));
 
-                // Underlined letter
-                var underlinedRun = new Avalonia.Controls.Documents.Run(caption.Substring(index, 1))
+                Avalonia.Controls.Documents.Run underlined = new Avalonia.Controls.Documents.Run(display.Substring(index, 1))
                 {
                     TextDecorations = Avalonia.Media.TextDecorations.Underline
                 };
-                textBlock.Inlines!.Add(underlinedRun);
+                textBlock.Inlines!.Add(underlined);
 
-                // Text after
-                if (index + 1 < caption.Length)
-                    textBlock.Inlines.Add(new Avalonia.Controls.Documents.Run(caption.Substring(index + 1)));
+                if (index + 1 < display.Length)
+                    textBlock.Inlines.Add(new Avalonia.Controls.Documents.Run(display[(index + 1)..]));
             }
             else
             {
-                // No match → just plain text
-                textBlock.Text = caption;
+                textBlock.Text = display;
             }
 
             btn.Content = textBlock;
 
-            // Set the Alt + letter hotkey
-            if (index >= 0)
+            // Clear any previous hotkey
+            Avalonia.Controls.HotKeyManager.SetHotKey(btn, null);
+
+            if (accessKey != Avalonia.Input.Key.None)
             {
-                var key = Char.ToUpperInvariant(underlineLetter);
-                var gesture = new KeyGesture((Key)key, KeyModifiers.Alt);
-                HotKeyManager.SetHotKey(btn, gesture);
+                Avalonia.Input.KeyGesture gesture = new Avalonia.Input.KeyGesture(accessKey, Avalonia.Input.KeyModifiers.Alt);
+                Avalonia.Controls.HotKeyManager.SetHotKey(btn, gesture);
+
+                // Bind a Command so the HotKey actually fires the click path
+                btn.Command = new HotKeyClickCommand(this);
+            }
+            else
+            {
+                btn.Command = null;
+            }
+        }
+
+        // Small command that re-uses the existing click path
+        private sealed class HotKeyClickCommand : System.Windows.Input.ICommand
+        {
+            private readonly XBase_Class_Visual_CommandButton _owner;
+
+            public HotKeyClickCommand(XBase_Class_Visual_CommandButton owner)
+            {
+                _owner = owner;
             }
 
-            return result;
+            public event EventHandler? CanExecuteChanged;
+
+            public bool CanExecute(object? parameter) => true;
+
+            public void Execute(object? parameter)
+            {
+                // Run on the UI thread and invoke the same path used by Tapped
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (Program.CurrentApp.EventsAreActive && _owner.Methods.ContainsKey("click"))
+                    {
+                        Program.CurrentApp.EventsAreActive = false;
+                        _owner.me.MethodCall("click").Wait();
+                        Program.CurrentApp.EventsAreActive = true;
+                    }
+                });
+            }
         }
 
         /*
