@@ -45,7 +45,10 @@ namespace JAXBase.Executor
                         throw new Exception("11|");
                 }
 
-                bool wait4 = Array.IndexOf(eCodes.Flags, "wait") > 0 || eCodes.To.Count > 0 || eCodes.TIME >= 0;
+                //bool wait4 = Array.IndexOf(eCodes.Flags, "wait") > 0 || eCodes.To.Count > 0 || eCodes.TIME >= 0;
+
+                bool noWait = Array.IndexOf(eCodes.Flags, "nowait") >= 0;
+                bool wait4 = !noWait;
 
                 AppIO.DebugLog($"Wait -> msg: {msg}, varName: {varName}, wait4: {wait4}");
                 var waitWindow = JAXLib.WaitWindow(Program.CurrentApp, msg, eCodes.At.row, eCodes.At.col,
