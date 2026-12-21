@@ -8,7 +8,7 @@ namespace JAXBase.Executor
     {
         /* 
          * 
-         * WAIT [cMessageText] [TO VarName] [AT nRow, nColumn] [NOWAIT] [CLEAR | NOCLEAR] [TIMEOUT nSeconds]
+         * WAIT  [cMessageText] [TO VarName] [WINDOW] [AT nRow, nColumn] [NOWAIT] [CLEAR | NOCLEAR] [TIMEOUT nSeconds]
          * 
          */
         public static async Task<string> Wait(ExecutorCodes eCodes)

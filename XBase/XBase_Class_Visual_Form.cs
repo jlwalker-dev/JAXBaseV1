@@ -449,7 +449,7 @@ namespace JAXBase.XBase
                     me.avaloniaObject = fakeWindow.ContentCanvas;
                     SetEvents();
 
-                    FixObjects(me);
+                    await FixObjects(me);
 
                     InnerCanvas.IsVisible = true;
                     AppIO.DebugLog($"Form {UserProperties["name"].AsString()} shown via FakeWindow");
@@ -496,7 +496,7 @@ namespace JAXBase.XBase
         // Recursive method to walk through all child objects and re-apply them to ensure they
         // are correctly parented after the form's visual tree has been moved to the FakeWindow
         // Also reapplies MenuItem hotkeys to ensure they are registered correctly after the move
-        private void FixObjects(JAXObjectWrapper thisJOW)
+        private async Task FixObjects(JAXObjectWrapper thisJOW)
         {
             // Re-apply on the form's own children (the label and any other visual objects)
             JAXObjects.Token objects = new();
@@ -534,7 +534,12 @@ namespace JAXBase.XBase
 
                         // This ensures inline CREATEOBJECT left/top values survive the final move to InnerCanvas
                         if (childWrapper.thisObject is XBase_Class_Avalonia childVisual)
+                        {
                             childVisual.ReapplyPosition(childWrapper).Wait();
+
+                            if (JAXLib.InListC(childWrapper.BaseClass, "commandbutton", "optionbutton", "menu", "menuitem"))
+                                await childWrapper.thisObject.SetProperty("caption", (await childWrapper.thisObject.GetProperty("caption")).AsString(), 0);
+                        }
 
                         if (childWrapper.BaseClass.Equals("menu", StringComparison.OrdinalIgnoreCase))
                         {
@@ -553,7 +558,7 @@ namespace JAXBase.XBase
                             }
                         }
                         else if (JAXLib.InListC(childWrapper.BaseClass, "form", "container", "pageframe", "page")) //, "commandgroup", "optiongroup"))
-                            FixObjects((JAXObjectWrapper)objects._avalue[i].Value);  // recursive call for nested containers);
+                            await FixObjects((JAXObjectWrapper)objects._avalue[i].Value);  // recursive call for nested containers);
                     }
                 }
             }
@@ -646,7 +651,7 @@ namespace JAXBase.XBase
 
         public override string[] JAXMethods()
         {
-            return ["addobject","move","refresh","release","removeobject","resettodefault","saveas","setfocus","setmousepointer","show","zorder"];
+            return ["addobject", "move", "refresh", "release", "removeobject", "resettodefault", "saveas", "setfocus", "setmousepointer", "show", "zorder"];
         }
 
         public override string[] JAXEvents()
