@@ -9,6 +9,10 @@
  *
  * Reminder: xBase arrays are 1 based
  * 
+ * 2026-12-23 - JLW
+ *      Discovered that I did not anticipate the use of Object.Array in the functions.
+ *      Which was silly.
+ *      
  ******************************************************************************************************************************************/
 using JAXBase.Core;
 using JAXBase.Data;
@@ -17,9 +21,9 @@ using JAXBase.XBase;
 using System.Drawing.Printing;
 using System.Drawing.Text;
 using System.Management;
-using System.Security.Policy;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Forms;
 
 namespace JAXBase.Math
 {
@@ -184,7 +188,7 @@ namespace JAXBase.Math
 
                 case "`AFIELDS":                                                            // Get fields in table
                     if (stype1.Equals("_"))
-                        tAnswer = AFields(Program.CurrentApp, string1, await JAXMathAux.ProcessPops(Program.CurrentApp, pop, 2));
+                        tAnswer = await AFields(Program.CurrentApp, string1, await JAXMathAux.ProcessPops(Program.CurrentApp, pop, 2));
                     else
                         AppErrorHandling.SetError(11, string.Empty, System.Reflection.MethodBase.GetCurrentMethod()!.Name);
                     break;
@@ -966,7 +970,7 @@ namespace JAXBase.Math
                     bool done = false;
                     pop[0] = pop.Count > 1 ? "" : "C ";
                     bool caseSensitive = false;
-                    if (pop.Count>1 && pop[1][0] == 'N')
+                    if (pop.Count > 1 && pop[1][0] == 'N')
                     {
                         caseSensitive = pop[1][1..].Equals("1");
                         pop[1] = "";
@@ -1242,7 +1246,7 @@ namespace JAXBase.Math
                 if (p.Count < 2 || (int.TryParse(p[1][1..], out int intval3) == false)) intval3 = 0;    // 2=col
 
                 // Get the token from the memory location
-                JAXObjects.Token tkArray = await AppVars.GetVarToken(string1);
+                JAXObjects.Token tkArray = await AppVars.GetVarFromExpression(string1);
 
                 if (tkArray.TType.Equals("A"))
                 {
@@ -1349,11 +1353,11 @@ namespace JAXBase.Math
 
                 if (fileArray.Length > 0)
                 {
-                    JAXObjects.Token tkArray = await AppVars.GetVarToken(string1);
+                    JAXObjects.Token tkArray = await AppVars.GetVarFromExpression(string1);
                     if (tkArray.TType.Equals("A") == false || tkArray.Row != fileArray.Length || tkArray.Col != 5)
                         AppVars.SetVarOrMakePrivate(string1, fileArray.Length, 5, true);
 
-                    JAXObjects.Token tk = await AppVars.GetVarToken(string1);
+                    JAXObjects.Token tk = await AppVars.GetVarFromExpression(string1);
                     int k = 0;
 
                     for (int i = 0; i < fileArray.Length; i++)
@@ -1437,7 +1441,7 @@ namespace JAXBase.Math
         }
 
         // Return a 2D arrray of field information (field count x 18)
-        public static JAXObjects.Token AFields(AppClass App, string string1, List<string> p)
+        public static async Task<JAXObjects.Token> AFields(AppClass App, string string1, List<string> p)
         {
             JAXObjects.Token tAnswer = new();
             string string2 = string.Empty, stype2;
@@ -1468,30 +1472,46 @@ namespace JAXBase.Math
 
             if (thisDS.CurrentWA.DbfInfo.FieldCount > 0)
             {
-                JAXDirectDBF.DBFInfo DbfInfo = thisDS.WorkAreas[wa].DbfInfo;
+                JAXDirectDBF.DBFInfo DbfInfo = thisDS.CurrentWA.DbfInfo;
                 result = DbfInfo.FieldCount;
-                AppVars.SetVarOrMakePrivate(string1, result, 18, true);
 
-                for (int i = 1; i <= result; i++)
+                JAXObjects.Token acheck = await AppVars.GetVarFromExpression(string1);
+
+                // Create it if we need to
+                if (acheck.TType.Equals("U"))
                 {
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].FieldName, i, 1); // Field Name
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].FieldType, i, 2); // Field Type
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].FieldLen, i, 3);   // Field width
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].FieldDec, i, 4);  // Field decimal
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].NullOK, i, 5); // Field is nullable
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].BinaryData, i, 6); // Codepage translation not allowed (data is binary)
-                    AppVars.SetVar(string1, string.Empty, i, 7);    // Field Validation Expresion
-                    AppVars.SetVar(string1, string.Empty, i, 8);    // Field validation Text
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].DefaultValue, i, 9);
-                    AppVars.SetVar(string1, string.Empty, i, 10);   // Table validation Expression
-                    AppVars.SetVar(string1, string.Empty, i, 11);   // Table validation Text
-                    AppVars.SetVar(string1, string.Empty, i, 12);   // Long Table Name
-                    AppVars.SetVar(string1, string.Empty, i, 13);   // Insert Trigger Expression
-                    AppVars.SetVar(string1, string.Empty, i, 14);   // Update Trigger Expression
-                    AppVars.SetVar(string1, string.Empty, i, 15);   // Delete Trigger Expression
-                    AppVars.SetVar(string1, string.Empty, i, 16);   // Table comment
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].AutoIncNext, i, 17);  // NextValue for autoincrementing
-                    AppVars.SetVar(string1, DbfInfo.Fields[i].AutoIncrement, i, 18);  // Step for autoincrementing
+                    if (string1[0] == '.')
+                        throw new Exception($"1559|{string1[..1]}");
+
+                    AppVars.SetVarOrMakePrivate(string1, new());
+                }
+
+                // Make sure the dimensions are correct
+                acheck = await AppVars.GetVarFromExpression(string1);
+                acheck.SetDimension(result, 18, true);
+
+
+                int j = 0;
+                for (int i = 0; i < result; i++)
+                {
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].FieldName;      // Field Name
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].FieldType; // Field Type
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].FieldLen;   // Field width
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].FieldDec;  // Field decimal
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].NullOK; // Field is nullable
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].BinaryData; // Codepage translation not allowed (data is binary)
+                    acheck._avalue[j++].Value = string.Empty;    // Field Validation Expresion
+                    acheck._avalue[j++].Value = string.Empty;    // Field validation Text
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].DefaultValue;
+                    acheck._avalue[j++].Value = string.Empty;   // Table validation Expression
+                    acheck._avalue[j++].Value = string.Empty;   // Table validation Text
+                    acheck._avalue[j++].Value = string.Empty;   // Long Table Name
+                    acheck._avalue[j++].Value = string.Empty;   // Insert Trigger Expression
+                    acheck._avalue[j++].Value = string.Empty;   // Update Trigger Expression
+                    acheck._avalue[j++].Value = string.Empty;   // Delete Trigger Expression
+                    acheck._avalue[j++].Value = string.Empty;   // Table comment
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].AutoIncNext;  // NextValue for autoincrementing
+                    acheck._avalue[j++].Value = DbfInfo.Fields[i].AutoIncrement;  // Step for autoincrementing
                 }
             }
 
@@ -1592,7 +1612,7 @@ namespace JAXBase.Math
             JAXObjects.Token tAnswer = new();
             tAnswer._avalue[0].Value = 0;
 
-            JAXObjects.Token tk = await AppVars.GetVarToken(string1);
+            JAXObjects.Token tk = await AppVars.GetVarFromExpression(string1);
             if (tk.TType.Equals("A"))
             {
                 tAnswer._avalue[0].Value = intval2 switch

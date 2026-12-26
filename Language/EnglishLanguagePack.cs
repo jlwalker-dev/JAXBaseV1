@@ -1571,6 +1571,8 @@ namespace JAXBase.Language
             { 3040, "Object is protected and cannot be updated" },
             { 3041, "Object is protected and cannot be read" },
             { 3042, "Object is protected and cannot be removed" },
+            { 3043, "Objects cannot be updated in this class" },
+            { 3044, "Objects cannot be added in this class" },
             { 3099, "Unhandled exception in class {!}" },
             { 3100, "Cannot alter an active connection" },
             { 3300, "Child/Parent conflict detected: {!}" },
