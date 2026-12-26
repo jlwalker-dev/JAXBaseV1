@@ -474,7 +474,6 @@ namespace JAXBase.XBase
                         Err = 9999;
                     }
 
-
                     if (Err == 0)
                     {
                         // Set the AError array to its empty setting
@@ -503,185 +502,198 @@ namespace JAXBase.XBase
                             Err = 9999;
                         }
                     }
-
-                    if (Err == 0)
-                    {
-                        string meName = "";
-
-                        try
-                        {
-                            // Load the methods from the class
-                            string[] JAXMethods = thisObject!.JAXMethods();
-                            for (int i = 0; i < JAXMethods.Length; i++)
-                            {
-                                meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(JAXMethods[i], out string? m) ? m : JAXMethods[i];
-                                thisObject._SetMethod(meName, "", true, "M!");
-                                thisObject.Methods[meName].Tag = "N";
-                            }
-
-                            // Load the events
-                            string[] JAXEvents = thisObject.JAXEvents();
-                            for (int i = 0; i < JAXEvents.Length; i++)
-                            {
-                                meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(JAXEvents[i], out string? m) ? m : JAXEvents[i];
-                                thisObject._SetMethod(meName, "", true, "E!");
-                                thisObject.Methods[meName].Tag = "N";
-                            }
-
-                            // ----------------------------------------------------------------------
-                            // Load common methods for all classes except EMPTY
-                            // ----------------------------------------------------------------------
-                            string[] commonMethods = [
-                                "addproperty","readexpression","readmethod","saveasclass","savejson","setall","setusing","writeexpression","writemethod"
-                                ];
-
-                            for (int i = 0; i < commonMethods.Length; i++)
-                            {
-                                meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(commonMethods[i], out string? m) ? m : commonMethods[i];
-                                thisObject._SetMethod(meName, "", true, "M!");
-                                thisObject.Methods[meName].Tag = "N";
-                            }
-
-                            string[] commonEvents = ["destroy", "error", "init", "load"];
-
-                            for (int i = 0; i < commonEvents.Length; i++)
-                            {
-                                meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(commonEvents[i], out string? m) ? m : commonEvents[i];
-                                thisObject._SetMethod(meName, "", true, "M!");
-                                thisObject.Methods[meName].Tag = "N";
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            AppIO.DebugLog($"Failed to load Method/Event {meName} for class {Class} named {JOWName} with ID {classid}");
-                            msg = ex.Message;
-                            Err = 9999;
-                        }
-                    }
-
-                    // ------------------------------------------------------------------------------
-                    // Now call the load method, if it exists
-                    // ------------------------------------------------------------------------------
-                    if (Err == 0)
-                    {
-                        try
-                        {
-                            if (thisObject!.Methods.ContainsKey(cMethLoad))
-                                thisObject._CallMethod(cMethLoad);
-                        }
-                        catch (Exception ex)
-                        {
-                            AppIO.DebugLog($"Failed to execute LOAD Event for class {Class} named {JOWName} with ID {classid}");
-                            msg = ex.Message;
-                            Err = 9999;
-                        }
-                    }
-
-                    if (Err == 0)
-                    {
-                        try
-                        {
-                            // ------------------------------------------------------------------------------
-                            // Perform post cleanup
-                            // ------------------------------------------------------------------------------
-                            if (parameterList is not null)
-                                thisObject!.PostInit(parent, parameterList);
-                            else
-                                thisObject!.PostInit(null, []);
-
-                            if (thisObject is not null)
-                            {
-                                // Now process the JAX init method
-                                if (thisObject.Methods.ContainsKey(cMethInit))
-                                {
-                                    thisObject._CallMethod(cMethInit);
-
-                                    if ("NL".Contains(App.ReturnValue.Element.Type) == false)
-                                        AppErrorHandling.SetError(11, $"11||{BaseClass}.INIT returned value of type {App.ReturnValue.Element.Type}", "JAXObjectWrapper");
-                                    else
-                                    {
-                                        // The init only accepts a bool or number for return
-                                        // If .F. or 0, then the init fails
-                                        if (App.ReturnValue.AsBool() == false || App.ReturnValue.AsInt() != 0)
-                                        {
-                                            // Kill the class.  This doesn't cause an error unless AError has something
-                                            // in it, which we'll then push them to the Errors list
-                                            JAXObjects.Token err = thisObject.UserProperties[cPropAError];
-
-                                            // Check the first column of the first row for an error number
-                                            err.SetElement(1, 1);
-                                            if (err.AsInt() > 0)
-                                            {
-                                                for (int r = 0; r < err.Row; r++)
-                                                {
-                                                    int errNo = err._avalue[r * err.Col].ValueAsInt;
-
-                                                    // If the error number > 0
-                                                    if (errNo > 0)
-                                                    {
-                                                        // Update CurrentError pointer
-                                                        if (r == 0) App.CurrentError = Program.CurrentApp.Errors.Count;
-
-                                                        string errMsg = err._avalue[r * err.Col + 2].ValueAsString;
-                                                        string jaxErrMsg = JAXError.JAXErrMsg(errNo, errMsg);
-
-                                                        // Push them to the App error silently
-                                                        JAXErrors e = new()
-                                                        {
-                                                            ErrorNo = errNo,
-                                                            ErrorMessage = jaxErrMsg,
-                                                            ErrorProcedure = err._avalue[r * err.Col + 3].ValueAsString,
-                                                            ErrorLine = err._avalue[r * err.Col + 1].ValueAsInt
-                                                        };
-
-                                                        Program.CurrentApp.Errors.Add(e);
-                                                    }
-                                                }
-
-                                                thisObject = null;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Various classes have other methods that need
-                                // to be called after their init method completes
-                                thisObject?.PostClassInit();
-                            }
-                            else
-                            {
-                                Err = 1901;
-                                msg = $"Class {Class}";
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            AppIO.DebugLog($"Failed in cleanup of {Class} class named {JOWName} with ID {classid}");
-                            msg = ex.Message;
-                            Err = 9999;
-                        }
-                    }
-                }
-
-                // Did the object initialize correctly?
-                // If not, null out thisObject to signal a failure
-                if (Err == 0 && Program.CurrentApp.Errors.Count > CurrentErrCount)
-                    Err = AppErrorHandling.LastErrorNo();
-
-                if (Err > 0)
-                {
-                    thisObject = null;
-                    AppErrorHandling.SetError(Err, $"{Err}||{msg}", "JAXObjectWrapper");
-                }
-                else
-                {
-                    if (baseclass.Contains(cObjForm))
-                        App._screenClass!.AddForm(this);
-
-                    thisObject!.PostClassInit().Wait();
                 }
             }
+
+
+            string meName = "";
+
+            if (Err == 0)
+            {
+                try
+                {
+                    // Load the methods from the class
+                    string[] JAXMethods = thisObject!.JAXMethods();
+                    for (int i = 0; i < JAXMethods.Length; i++)
+                    {
+                        meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(JAXMethods[i], out string? m) ? m : JAXMethods[i];
+                        thisObject._SetMethod(meName, "", true, "M!");
+                        thisObject.Methods[meName].Tag = "N";
+                    }
+
+                    // Load the events from the class
+                    string[] JAXEvents = thisObject.JAXEvents();
+                    for (int i = 0; i < JAXEvents.Length; i++)
+                    {
+                        meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(JAXEvents[i], out string? m) ? m : JAXEvents[i];
+                        thisObject._SetMethod(meName, "", true, "E!");
+                        thisObject.Methods[meName].Tag = "N";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppIO.DebugLog($"Failed to load Method/Event {meName} for class {Class} named {JOWName} with ID {classid}");
+                    msg = ex.Message;
+                    Err = 9999;
+                }
+            }
+
+            if (cClass.Equals("empty", StringComparison.OrdinalIgnoreCase) == false && thisObject is not null)
+            {
+                try
+                {
+
+                    // ----------------------------------------------------------------------
+                    // Load common methods for all classes except EMPTY
+                    // ----------------------------------------------------------------------
+                    string[] commonMethods = [
+                        "addproperty","readexpression","readmethod","saveasclass","savejson","setall","setusing","writeexpression","writemethod"
+                        ];
+
+                    for (int i = 0; i < commonMethods.Length; i++)
+                    {
+                        meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(commonMethods[i], out string? m) ? m : commonMethods[i];
+                        thisObject._SetMethod(meName, "", true, "M!");
+                        thisObject.Methods[meName].Tag = "N";
+                    }
+
+                    string[] commonEvents = ["destroy", "error", "init", "load"];
+
+                    for (int i = 0; i < commonEvents.Length; i++)
+                    {
+                        meName = Program.CurrentApp.ActiveLanguagePack.RevPEMs.TryGetValue(commonEvents[i], out string? m) ? m : commonEvents[i];
+                        thisObject._SetMethod(meName, "", true, "M!");
+                        thisObject.Methods[meName].Tag = "N";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppIO.DebugLog($"Failed to load Method/Event {meName} for class {Class} named {JOWName} with ID {classid}");
+                    msg = ex.Message;
+                    Err = 9999;
+                }
+            }
+
+            // ------------------------------------------------------------------------------
+            // Now call the load method, if it exists
+            // ------------------------------------------------------------------------------
+            if (Err == 0)
+            {
+                try
+                {
+                    if (thisObject!.Methods.ContainsKey(cMethLoad))
+                        thisObject._CallMethod(cMethLoad);
+                }
+                catch (Exception ex)
+                {
+                    AppIO.DebugLog($"Failed to execute LOAD Event for class {Class} named {JOWName} with ID {classid}");
+                    msg = ex.Message;
+                    Err = 9999;
+                }
+            }
+
+            if (thisObject is null)
+            {
+                Err = 1901;
+                msg = $"Class {Class}";
+            }
+            else if (Err == 0)
+            {
+                try
+                {
+                    // ------------------------------------------------------------------------------
+                    // Perform post cleanup
+                    // ------------------------------------------------------------------------------
+                    if (parameterList is not null)
+                        thisObject.PostInit(parent, parameterList);
+                    else
+                        thisObject.PostInit(null, []);
+
+                    // Now process the JAX init method
+                    if (thisObject.Methods.ContainsKey(cMethInit))
+                    {
+                        thisObject._CallMethod(cMethInit);
+
+                        if ("NL".Contains(App.ReturnValue.Element.Type) == false)
+                            AppErrorHandling.SetError(11, $"11||{BaseClass}.INIT returned value of type {App.ReturnValue.Element.Type}", "JAXObjectWrapper");
+                        else
+                        {
+                            // The init only accepts a bool or number for return
+                            // If .F. or 0, then the init fails
+                            if (App.ReturnValue.AsBool() == false || App.ReturnValue.AsInt() != 0)
+                            {
+                                // Kill the class.  This doesn't cause an error unless AError has something
+                                // in it, which we'll then push them to the Errors list
+                                JAXObjects.Token err = thisObject.UserProperties[cPropAError];
+
+                                // Check the first column of the first row for an error number
+                                err.SetElement(1, 1);
+                                if (err.AsInt() > 0)
+                                {
+                                    for (int r = 0; r < err.Row; r++)
+                                    {
+                                        int errNo = err._avalue[r * err.Col].ValueAsInt;
+
+                                        // If the error number > 0
+                                        if (errNo > 0)
+                                        {
+                                            // Update CurrentError pointer
+                                            if (r == 0) App.CurrentError = Program.CurrentApp.Errors.Count;
+
+                                            string errMsg = err._avalue[r * err.Col + 2].ValueAsString;
+                                            string jaxErrMsg = JAXError.JAXErrMsg(errNo, errMsg);
+
+                                            // Push them to the App error silently
+                                            JAXErrors e = new()
+                                            {
+                                                ErrorNo = errNo,
+                                                ErrorMessage = jaxErrMsg,
+                                                ErrorProcedure = err._avalue[r * err.Col + 3].ValueAsString,
+                                                ErrorLine = err._avalue[r * err.Col + 1].ValueAsInt
+                                            };
+
+                                            Program.CurrentApp.Errors.Add(e);
+                                        }
+                                    }
+
+                                    thisObject = null;
+                                }
+                            }
+                        }
+                    }
+
+                    // Various classes have other methods that need
+                    // to be called after their init method completes
+                    thisObject?.PostClassInit();
+                }
+                catch (Exception ex)
+                {
+                    AppIO.DebugLog($"Failed in cleanup of {Class} class named {JOWName} with ID {classid}");
+                    msg = ex.Message;
+                    Err = 9999;
+                }
+            }
+
+
+            // Did the object initialize correctly?
+            // If not, null out thisObject to signal a failure
+            if (Err == 0 && Program.CurrentApp.Errors.Count > CurrentErrCount)
+                Err = AppErrorHandling.LastErrorNo();
+
+            if (Err > 0)
+            {
+                thisObject = null;
+                AppErrorHandling.SetError(Err, $"{Err}||{msg}", "JAXObjectWrapper");
+            }
+            else
+            {
+                if (baseclass.Contains(cObjForm))
+                    App._screenClass!.AddForm(this);
+
+                thisObject!.PostClassInit().Wait();
+            }
         }
+
 
 
         // All objects should call this when shutting down
@@ -846,20 +858,24 @@ namespace JAXBase.XBase
         // Add a user defined method or update an existing method/event
         public async Task<int> SetMethod(string methodName, string sourceCode, bool createOK)
         {
-            int result;
+            int result = 0;
             string msg = string.Empty;
 
             try
             {
-                if (!InTransaction) ClearErrors();
-
-                if (thisObject is null)
+                // Can't add or alter methods in the EMPTY base class
+                if (baseclass.Equals("empty", StringComparison.OrdinalIgnoreCase) == false)
                 {
-                    result = 1901;
-                    AppErrorHandling.SetError(1901, "1901|", System.Reflection.MethodBase.GetCurrentMethod()!.Name);
+                    if (!InTransaction) ClearErrors();
+
+                    if (thisObject is null)
+                    {
+                        result = 1901;
+                        AppErrorHandling.SetError(1901, "1901|", System.Reflection.MethodBase.GetCurrentMethod()!.Name);
+                    }
+                    else
+                        result = await thisObject._SetMethod(methodName, sourceCode, createOK, "U");
                 }
-                else
-                    result = await thisObject._SetMethod(methodName, sourceCode, createOK, "U");
             }
             catch (Exception ex)
             {
@@ -892,12 +908,8 @@ namespace JAXBase.XBase
             methodName = methodName.ToLower();
 
             // Certain events may be called before the methods dictionary is initialized.
-            // If it's not an Empty class, then just return if no methods are listed.
-            if (baseclass.Equals("empty"))
-                return 1738;
-            else
-                if (thisObject is null || thisObject.Methods.Count == 0)
-                    return 0;
+            if (thisObject is null || thisObject.Methods.Count == 0)
+                return 0;
 
             try
             {
@@ -928,10 +940,6 @@ namespace JAXBase.XBase
                     }
                     else
                         result = 1738;
-
-                    // Everything ok?
-                    //if (result == 0 && string.IsNullOrWhiteSpace(methodName) == false)
-                    //    result = thisObject._CallMethod(methodName);
                 }
             }
             catch (Exception ex)

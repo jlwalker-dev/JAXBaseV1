@@ -100,6 +100,8 @@ namespace JAXBase.XBase
          * ------------------------------------------------------------------------------------------*/
         public override async Task<bool> PostInit(JAXObjectWrapper? callBack, List<ParameterClass> parameterList)
         {
+            // Make dropping possible
+            grid.Background = Avalonia.Media.Brushes.Transparent;
 
             // Process named parameters
             foreach (var param in parameterList)
@@ -1554,6 +1556,13 @@ namespace JAXBase.XBase
                                     result = 11;
                                 break;
 
+                            case "dragmode":
+                                if (tk.Element.Type.Equals("N"))
+                                    Avalonia.Input.DragDrop.SetAllowDrop(grid, tk.AsInt() == 0);
+                                else
+                                    result = 11;
+                                break;
+
                             case "gridlinecolor":
                                 if (tk.Element.Type.Equals("N"))
                                 {
@@ -2367,7 +2376,7 @@ namespace JAXBase.XBase
             "allowheadersizing,l,.T.","allowrowsizing,l,.T.","anchor,n,0",
             "backcolor,R,255|255|255","baseclass,c!,grid",
             "caption,c,","class,c!,grid","classlibrary,c!,","columncount,n,0","controlcount,n,0","comment,c,",
-            "deletemark,l,",
+            "deletemark,l,","dragmode,n,1",
             "enabled,l,.T.",
             "FontBold,L,false",
             "FontItalic,L,false","fontname,C,arial","FontSize,N,9",

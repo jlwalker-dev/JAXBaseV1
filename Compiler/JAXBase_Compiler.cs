@@ -293,19 +293,19 @@ namespace JAXBase.Compiler
                 "rd" => await Generic_Parser(cmdRest, "XX0", []),
                 "read" => await Generic_Parser(cmdRest, string.Empty, ["events"]),
                 "recall" => await Generic_Parser(cmdRest, "SC0,FR0,WH0,IN0", ["nooptimize"]),
-                "register" => await Key_Parser(cmdRest, ["", "Image", "Sound", "Video"], "XX*,AS0", []),
+                "register" => await Key_Parser(cmdRest, ["Image", "Sound", "Video", ""], "XX*,AS0", []),
                 "reindex" => string.Empty,
-                "release" => await Key_Parser(cmdRest, ["", "Classlib", "coNsole", "Procedure"], "XX7", ["all"]),
+                "release" => await Key_Parser(cmdRest, ["Classlib", "coNsole", "Procedure", ""], "XX@", ["all"]),
                 "rename" => await JAXBase_Compiler_R.Rename(this, cmdRest),
                 "remove" => await Key_Parser(cmdRest, ["Classlib", "Table"], "XX0,OF0", ["all"]),
                 "replace" => await JAXBase_Compiler_R.Replace(this, cmdRest),
-                "restore" => await Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
+                "restore" => await Key_Parser(cmdRest, ["Macros", ""], "FM0,AL0", ["additive"]),
                 "resume" => string.Empty,
                 "retry" => string.Empty,
                 "return" => await Generic_Parser(cmdRest, "XX*,TO3", []),
                 "rollback" => string.Empty,
                 "run" => await Generic_Parser(cmdRest, "XX9", ["/N", "/M"]),
-                "save" => await Key_Parser(cmdRest, ["", "Macros"], "FM0,AL0", ["additive"]),
+                "save" => await Key_Parser(cmdRest, ["Macros", ""], "FM0,AL0", ["additive"]),
                 "scan" => await Struct_Parser(cmdRest, "SC", "SC0,FR0,WH0", ["nooptimize"]),
                 "scatter" => await Generic_Parser(cmdRest, "FV3,TO6", ["memo", "blank", "default"]),
                 "seek" => await Generic_Parser(cmdRest, "XX*,OR0,IN0,SS0", ["ascending|descending"]),
@@ -2664,6 +2664,10 @@ namespace JAXBase.Compiler
                                 // Literal to end of line
                                 cmdOut = AppClass.literalStart + cmdRest.Trim() + AppClass.literalEnd;
                                 cmdRest = string.Empty;
+                            }
+                            else if (allowed.Contains("XX@"))
+                            {
+                                cmdRest = StatementBreak_VarList(allowed, Flags, cmdRest, out cmdOut);
                             }
                         }
 

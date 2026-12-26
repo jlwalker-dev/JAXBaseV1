@@ -736,7 +736,7 @@ namespace JAXBase.Core
                 };
 
                 Program.CurrentApp.AppLevels.Add(alvl);
-                Program.CurrentApp.CurrentAppLevel = Program.CurrentApp.AppLevels.Count;
+                Program.CurrentApp.CurrentAppLevel = Program.CurrentApp.AppLevels.Count-1;
             }
             else
                 throw new Exception("9990||Illegal call in LoadForExecute: pType=" + pType);   // Bad Call

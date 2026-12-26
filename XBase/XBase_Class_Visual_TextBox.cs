@@ -8,7 +8,6 @@
 using JAXBase.Core;
 using JAXBase.UI.Controls;
 using JAXBase.Utilities;
-using System.Globalization;
 
 namespace JAXBase.XBase
 {
@@ -163,6 +162,13 @@ namespace JAXBase.XBase
                                 result = 11;
                             break;
 
+                        case "dragmode":
+                            if (tk.Element.Type.Equals("N"))
+                                Avalonia.Input.DragDrop.SetAllowDrop(txt, tk.AsInt() == 0);
+                            else
+                                result = 11;
+                            break;
+
                         case "format":
                             if (tk.Element.Type.Equals("C"))
                                 txt.JAXFormat = tk.AsString();
@@ -231,6 +237,13 @@ namespace JAXBase.XBase
                                 result = 11;
                             break;
 
+                        case "readonly":
+                            if (tk.Element.Type.Equals("L"))
+                                txt.IsReadOnly = tk.AsBool();
+                            else
+                                result = 11;
+                            break;
+
                         case "sellength":
                             if (tk.Element.Type.Equals("N"))
                                 txt.SelectionEnd = txt.SelectionStart + tk.AsInt();
@@ -250,6 +263,12 @@ namespace JAXBase.XBase
                                 txt.SelectedText = tk.AsString();
                             else
                                 result = 11;
+                            break;
+
+                        case "text":
+                            isProgrammaticChange = true;
+                            txt.SetValue(tk.AsString());
+                            isProgrammaticChange = false;
                             break;
 
                         case "value":
@@ -411,6 +430,7 @@ namespace JAXBase.XBase
                 "alignment,n,3","anchor,n,0",
                 "backcolor,R,255|255|255","backstyle,n,1","bordercolor,R,0","borderwidth,n,1","baseclass,C!,textbox",
                 "class,C!,textbox","classlibrary,C!,","Comment,C,","controlsource,c,",
+                "dragmode,n,1",
                 "enablehyperlinks,l,false","Enabled,L,true",
                 "FontBold,L,false","FontItalic,L,false","FontName,C,Arial",
                 "FontSize,N,9",

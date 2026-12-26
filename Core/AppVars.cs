@@ -1,7 +1,6 @@
 ﻿using JAXBase.Language;
 using JAXBase.Utilities;
 using JAXBase.XBase;
-using ZXing;
 
 namespace JAXBase.Core
 {
@@ -849,13 +848,13 @@ namespace JAXBase.Core
          * object variable,  and tosses an error if it's not.
          * 
          */
-        public static async Task<JAXObjects.Token> GetVarFromExpression(string expr, JAXObjectWrapper? parent)
+        public static async Task<JAXObjects.Token> GetVarFromExpression(string expr, JAXObjectWrapper? parent = null)
         {
             JAXObjects.Token? result = new();
             JAXObjects.Token answer;
             VarRef var;
 
-            if (expr.Contains("class",StringComparison.OrdinalIgnoreCase))
+            if (expr.Contains("class", StringComparison.OrdinalIgnoreCase))
             {
                 int iii = 0;
             }
@@ -877,7 +876,7 @@ namespace JAXBase.Core
                     throw new Exception("41|.null.");
 
                 // Expecting object.property or alias.field
-                if (expr.Length>1 && expr[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
+                if (expr.Length > 1 && expr[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
                     expr = expr[2..];
 
                 if (expr.Contains('.'))
@@ -990,7 +989,7 @@ namespace JAXBase.Core
                     if (parent is null)
                     {
                         // Simple var
-                        result = PluckToken(await GetVarToken("m."+var.varName), var.row, var.col);
+                        result = PluckToken(await GetVarToken("m." + var.varName), var.row, var.col);
                     }
                     else
                     {
@@ -1078,6 +1077,31 @@ namespace JAXBase.Core
             return result;
         }
 
+        public static async Task ReleaseVar(string varName)
+        {
+            // Check all the local and private vars.  Stop at first find.
+            // TODO - Update code so that it will handle wildcards.
+            for (int i = Program.CurrentApp.AppLevels.Count - 1; i >= 0; i--)
+            {
+                JAXObjects.Token tk = Program.CurrentApp.AppLevels[i].LocalVars.GetToken(varName);
+                if (tk.TType.Equals("U") == false)
+                {
+                    tk = new();
+                    AppIO.DebugLog($"Releasing local var {varName} in AppLevel {i}");
+                    Program.CurrentApp.AppLevels[i].LocalVars.Release(varName);
+                    break;   // Found it!
+                }
+
+                tk = Program.CurrentApp.AppLevels[i].PrivateVars.GetToken(varName);
+                if (tk.TType.Equals("U") == false)
+                {
+                    tk = new();
+                    AppIO.DebugLog($"Releasing private var {varName} in AppLevel {i}");
+                    Program.CurrentApp.AppLevels[i].PrivateVars.Release(varName);
+                    break;   // Found it!
+                }
+            }
+        }
 
         /*-------------------------------------------------------------*
          * Set an object value
@@ -1213,9 +1237,9 @@ namespace JAXBase.Core
                 char endQuote = '\0';
 
                 // If it's an object m.variable then strip the "m."
-                if (varName.Length>1 && varName[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
+                if (varName.Length > 1 && varName[..2].Equals("m.", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (varName.Replace(".", "").Length + 1 - varName.Length>0)
+                    if (varName.Replace(".", "").Length + 1 - varName.Length > 0)
                     {
                         // It's a m.variable with extra periods
                         varName = varName[2..];
@@ -1308,10 +1332,10 @@ namespace JAXBase.Core
          * Out parameter objResult will hold the property/object
          * returned at the end.
          *-------------------------------------------------------------------------------------------*/
-        public static async Task<GenericClass> ObjectCall(ExecutorCodes eCodes, bool expectingValue)
+        public static async Task<JAXObjects.Token> ObjectCall(ExecutorCodes eCodes, bool expectingValue)
         {
-            GenericClass result = new();
-            result.Result.Element.Value = "U";
+            JAXObjects.Token result = new();
+            result.Element.Value = "U";
             string expr = "";
 
             try
@@ -1331,15 +1355,15 @@ namespace JAXBase.Core
                 if (expr.Contains('&'))
                     expr = await JAXMacroHandler.Expand(Program.CurrentApp, expr);
 
-                if (JAXLib.InListC(expr, ".null.", "null",JAXLanguageLists.GetWord("null", "COMMANDPARTS")))
+                if (JAXLib.InListC(expr, ".null.", "null", JAXLanguageLists.GetWord("null", "COMMANDPARTS")))
                     throw new Exception("10|.NULL.");
 
                 answer = await ObjectCall(expr, expectingValue);
-                result.Value.CopyFrom(answer);
+                result.CopyFrom(answer);
             }
             catch (Exception ex)
             {
-                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message+$" - Expression {expr}");
+                await AppErrorHandling.HandleException(System.Reflection.MethodBase.GetCurrentMethod()!.Name, ex.Message + $" - Expression {expr}");
             }
 
             // Return the token
@@ -1371,85 +1395,85 @@ namespace JAXBase.Core
 
             //try
             //{
-                // If anything was sent, process it
-                if (objList.Count > 0)
+            // If anything was sent, process it
+            if (objList.Count > 0)
+            {
+                int withStack = Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack.Count;
+
+                // Get the current with stack expression
+                if (string.IsNullOrWhiteSpace(objList[0]))
                 {
-                    int withStack = Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack.Count;
-
-                    // Get the current with stack expression
-                    if (string.IsNullOrWhiteSpace(objList[0]))
+                    if (withStack > 0)
                     {
-                        if (withStack > 0)
+                        // This may be a layered with so we'll be inserting
+                        // into objList[0] as long as the we keep finding
+                        // variables starting with a period.
+                        while (withStack > 0)
                         {
-                            // This may be a layered with so we'll be inserting
-                            // into objList[0] as long as the we keep finding
-                            // variables starting with a period.
-                            while (withStack > 0)
-                            {
-                                if (string.IsNullOrWhiteSpace(objList[0]) == false)
-                                    objList.Insert(0, string.Empty);
+                            if (string.IsNullOrWhiteSpace(objList[0]) == false)
+                                objList.Insert(0, string.Empty);
 
-                                objList[0] = Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack[withStack - 1];
-                                withStack--;
+                            objList[0] = Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack[withStack - 1];
+                            withStack--;
 
-                                if (objList[0][0] != '.')
-                                    break;
+                            if (objList[0][0] != '.')
+                                break;
 
-                                if (withStack < 0)
-                                    throw new Exception($"2300|Top of with stack is {Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack[0]}");
-                            }
+                            if (withStack < 0)
+                                throw new Exception($"2300|Top of with stack is {Program.CurrentApp.AppLevels[Program.CurrentApp.CurrentAppLevel].WithStack[0]}");
                         }
-                        else
-                            throw new Exception($"2301|There is nothing on the with stack for .{objList[1]}");
-                    }
-
-                    // We have the object broken down by list so let's start processing it
-                    // by getting the base object.
-                    JAXObjects.Token currentVar = await GetVarFromExpression(objList[0], null);
-
-                    // If the current var is not an object, then check to see if it's a UDF
-                    // TODO
-
-                    // If we don't come up with an object, toss an error
-                    if (currentVar.Element.Type.Equals("O") == false)
-                        throw new Exception("11|");
-
-                    if (objList.Count == 1)
-                    {
-                        // There is only one item in the list
-                        if (expectingValue)
-                        {
-                            // If we're expecting a value, send back the object
-                            result.Element.Value = currentVar.Element.Value;
-                        }
-                        else
-                            throw new Exception("10|Expecting a method/event call for " + objList[0]);
                     }
                     else
+                        throw new Exception($"2301|There is nothing on the with stack for .{objList[1]}");
+                }
+
+                // We have the object broken down by list so let's start processing it
+                // by getting the base object.
+                JAXObjects.Token currentVar = await GetVarFromExpression(objList[0], null);
+
+                // If the current var is not an object, then check to see if it's a UDF
+                // TODO
+
+                // If we don't come up with an object, toss an error
+                if (currentVar.Element.Type.Equals("O") == false)
+                    throw new Exception("11|");
+
+                if (objList.Count == 1)
+                {
+                    // There is only one item in the list
+                    if (expectingValue)
                     {
-                        // We have 2 or more list items
-                        for (int i = 1; i < objList.Count; i++)
+                        // If we're expecting a value, send back the object
+                        result.Element.Value = currentVar.Element.Value;
+                    }
+                    else
+                        throw new Exception("10|Expecting a method/event call for " + objList[0]);
+                }
+                else
+                {
+                    // We have 2 or more list items
+                    for (int i = 1; i < objList.Count; i++)
+                    {
+                        // Save the current object
+                        JAXObjectWrapper thisObject = (JAXObjectWrapper)currentVar.Element.Value;
+
+                        if (objList[i].Contains('(') || objList[i].Contains('['))
                         {
-                            // Save the current object
-                            JAXObjectWrapper thisObject = (JAXObjectWrapper)currentVar.Element.Value;
+                            // TODO - It's an array or UDF
+                            List<string> varInfo = AppHelper.BreakArrayOrUDF(objList[i]);
+                            string memberType = (await thisObject.IsMember(varInfo[0])).ToUpper();
 
-                            if (objList[i].Contains('(') || objList[i].Contains('['))
+                            if ("ME".Contains(memberType) == false)
+                                throw new Exception("1738|" + varInfo[0]);
+
+                            // TODO - what about objects?
+
+                            Program.CurrentApp.ParameterClassList.Clear();
+                            List<ParameterClass> cParams = [];
+
+                            // set up the parameter list
+                            for (int j = 1; j < varInfo.Count; j++)
                             {
-                                // TODO - It's an array or UDF
-                                List<string> varInfo = AppHelper.BreakArrayOrUDF(objList[i]);
-                                string memberType = (await thisObject.IsMember(varInfo[0])).ToUpper();
-
-                                if ("ME".Contains(memberType) == false) 
-                                    throw new Exception("1738|" + varInfo[0]);
-
-                                // TODO - what about objects?
-
-                                Program.CurrentApp.ParameterClassList.Clear();
-                                List<ParameterClass> cParams = [];
-
-                                // set up the parameter list
-                                for (int j = 1; j < varInfo.Count; j++)
-                                {
                                 // solve the math string for this parameter
 
                                 if (varInfo[j].StartsWith('_'))
@@ -1458,73 +1482,73 @@ namespace JAXBase.Core
                                 }
 
                                 GenericClass gc = await Program.CurrentApp.JaxMath.SolveMath(varInfo[j]);
-                                    ParameterClass c = new();
-                                    c.token.CopyFrom(gc.Value);
-                                    c.Type = "T";
-                                    Program.CurrentApp.ParameterClassList.Add(c);
-                                }
-
-                                // Call the method/event
-                                if ((await thisObject.MethodCall(varInfo[0])) < 0)
-                                    throw new Exception($"{thisObject.GetErrorNo()}|");
+                                ParameterClass c = new();
+                                c.token.CopyFrom(gc.Value);
+                                c.Type = "T";
+                                Program.CurrentApp.ParameterClassList.Add(c);
                             }
-                            else
+
+                            // Call the method/event
+                            if ((await thisObject.MethodCall(varInfo[0])) < 0)
+                                throw new Exception($"{thisObject.GetErrorNo()}|");
+                        }
+                        else
+                        {
+                            // If we're not on the last element of the list, we have a problem
+                            //if (i + 1 != objList.Count) throw new Exception("1575|" + objList[i]);
+
+                            // Is it part of the current object?
+                            string memberType = (await thisObject.IsMember(objList[i])).ToUpper();
+
+                            // Use the return code to decide what to do
+                            switch (memberType)
                             {
-                                // If we're not on the last element of the list, we have a problem
-                                //if (i + 1 != objList.Count) throw new Exception("1575|" + objList[i]);
+                                case "E":   // Event
+                                case "M":   // Method
+                                            // TODO - break out any parameters
 
-                                // Is it part of the current object?
-                                string memberType = (await thisObject.IsMember(objList[i])).ToUpper();
+                                    // Call the method
+                                    await thisObject.MethodCall(objList[i]);
 
-                                // Use the return code to decide what to do
-                                switch (memberType)
-                                {
-                                    case "E":   // Event
-                                    case "M":   // Method
-                                                // TODO - break out any parameters
+                                    // Return what was sent back as a token
+                                    result.Element.Value = Program.CurrentApp.ReturnValue.Element.Value;
+                                    break;
 
-                                        // Call the method
-                                        await thisObject.MethodCall(objList[i]);
+                                case "O":   // We're looking for an OBJECT[]
+                                            // If we're not looking for a value, we have a problem
+                                            //if (i+1>=objList.Count && expectingValue == false)
+                                            //    throw new Exception("1738|" + objList[i].ToUpper());
 
-                                        // Return what was sent back as a token
-                                        result.Element.Value = Program.CurrentApp.ReturnValue.Element.Value;
-                                        break;
+                                    // TODO - break down the object var call
 
-                                    case "O":   // We're looking for an OBJECT[]
-                                                // If we're not looking for a value, we have a problem
-                                                //if (i+1>=objList.Count && expectingValue == false)
-                                                //    throw new Exception("1738|" + objList[i].ToUpper());
+                                    // Get the object index by name since we know it exists
+                                    JAXObjectWrapper? jow = await thisObject.GetObject(objList[i]);
+                                    if (jow is not null)
+                                        result.Element.Value = jow;
+                                    else
+                                        throw new Exception($"1901|{objList}");
 
-                                        // TODO - break down the object var call
+                                    currentVar = new();
+                                    currentVar = result;
+                                    break;
 
-                                        // Get the object index by name since we know it exists
-                                        JAXObjectWrapper? jow = await thisObject.GetObject(objList[i]);
-                                        if (jow is not null)
-                                            result.Element.Value = jow;
-                                        else
-                                            throw new Exception($"1901|{objList}");
+                                case "P":   // Property - array properties with indexes are handled above  
+                                            // If we're not expecting a value, then we have a problem being
+                                            // here and will toss an exception.
+                                    if (i + 1 >= objList.Count && expectingValue == false)
+                                        throw new Exception("1738|" + objList[i].ToUpper());
 
-                                        currentVar = new();
-                                        currentVar = result;
-                                        break;
+                                    // Get the property token and return it
+                                    result = await thisObject.GetProperty(objList[i], -1);
+                                    break;
 
-                                    case "P":   // Property - array properties with indexes are handled above  
-                                                // If we're not expecting a value, then we have a problem being
-                                                // here and will toss an exception.
-                                        if (i + 1 >= objList.Count && expectingValue == false)
-                                            throw new Exception("1738|" + objList[i].ToUpper());
-
-                                        // Get the property token and return it
-                                        result = await thisObject.GetProperty(objList[i], -1);
-                                        break;
-
-                                    default:
-                                        throw new Exception("1999|Object member type " + memberType);
-                                }
+                                default:
+                                    throw new Exception("1999|Object member type " + memberType);
                             }
                         }
                     }
                 }
+            }
             //}
             //catch (Exception ex)
             //{

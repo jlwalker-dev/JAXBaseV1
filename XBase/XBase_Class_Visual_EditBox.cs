@@ -83,6 +83,13 @@ namespace JAXBase.XBase
                             }
                             break;
 
+                        case "dragmode":
+                            if (tk.Element.Type.Equals("N"))
+                                Avalonia.Input.DragDrop.SetAllowDrop(edtBox, tk.AsInt() == 0);
+                            else
+                                result = 11;
+                            break;
+
                         default:
                             // Process standard properties
                             result = await base.SetProperty(propertyName, objValue, objIdx);
@@ -212,6 +219,7 @@ namespace JAXBase.XBase
                 "addlinefeeds,l,.T.","alignment,n,3","allowtabs,l,.F.","anchor,n,0",
                 "backcolor,R,255|255|255","backstyle,n,1","bordercolor,R,0","borderstyle,n,1","borderwidth,n,1","baseclass,C!,editbox",
                 "class,C!,editbox","classlibrary,C!,","Comment,C,","controlsource,c,",
+                "dragmode,n,1",
                 "enablehyperlinks,l,false","Enabled,L,true",
                 "FontBold,L,false","FontItalic,L,false","FontName,C,Arial",
                 "fontsize,N,9","forecolor,R,0","format,c,",

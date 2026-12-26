@@ -40,7 +40,7 @@ namespace JAXBase.Executor
          * RECALL [Scope] [FOR lExpression1] [WHILE lExpression2] [NOOPTIMIZE] [IN nWorkArea | cTableAlias]
          * 
          */
-        public static async Task<string> Recall( ExecutorCodes eCodes)
+        public static async Task<string> Recall(ExecutorCodes eCodes)
         {
             return await JAXBase_Executor_D.DeleteFor(eCodes, false);
         }
@@ -103,13 +103,44 @@ namespace JAXBase.Executor
 
 
 
-        /* TODO NOW
+        /* 
          * 
-         * RELEASE
+         * RELEASE [varlist] | ALL
+         * RELEASE [C]LASSLIB file
+         * RELEASE CO[N]SOLE name
+         * RELEASE [P]ROCEDURE name
          * 
          */
-        public static string Release(string cmdRest)
+        public static async Task<string> Release(ExecutorCodes eCodes)
         {
+            string code = eCodes.SUBCMD.ToUpper().Trim();
+            JAXObjects.Token answer = new();
+
+            switch (code)
+            {
+                case "":    // Varlist
+                    for (int i = 0; i < eCodes.Expressions.Count; i++)
+                    {
+                        answer = await Program.CurrentApp.SolveFromRPNString(eCodes.Expressions[i].RNPExpr);
+
+                        if (answer.Element.Type.Equals("C"))
+                            await AppVars.ReleaseVar(answer.AsString());
+                    }
+                    break;
+
+                case "C":   // Classlib
+                    break;
+
+                case "N":   // Console
+                    break;
+
+                case "P":   // Procedure
+                    break;
+
+                default:
+                    throw new Exception("10|");
+
+            }
             return string.Empty;
         }
 
@@ -392,6 +423,7 @@ namespace JAXBase.Executor
             {
                 if (Program.CurrentApp.AppLevels.Count < 2) throw new Exception("2|");
                 JAXObjects.Token answer = new();
+                Program.CurrentApp.ReturnValue.Element.Value = true;
 
                 // Load expression to return stack
                 if (eCodes.Expressions.Count > 0)
@@ -414,26 +446,21 @@ namespace JAXBase.Executor
                     else
                         throw new Exception("11|");
                 }
-                else if (eCodes.Expressions.Count == 0)
-                    Program.CurrentApp.ReturnValue.Element.Value = true;
-                else
-                    if (eCodes.Expressions.Count > 1)
-                        throw new Exception("10|");
-
 
                 // If we have a prg name, look for it
+                int j = -1;
                 if (string.IsNullOrWhiteSpace(prg) == false)
                 {
-                    int j = -1;
                     if (prg.Equals("master", StringComparison.OrdinalIgnoreCase))
-                        j = 1;
+                        j = 2;  // Go back to the master program
                     else
                     {
+                        // Look for the program to return to
                         for (int i = Program.CurrentApp.AppLevels.Count; i > 0; i++)
                         {
                             if (Program.CurrentApp.AppLevels[i].PrgName.Equals(prg, StringComparison.OrdinalIgnoreCase))
                             {
-                                j = i;
+                                j = i;  // Go to the requested level
                                 break;
                             }
                         }
@@ -441,16 +468,16 @@ namespace JAXBase.Executor
                         if (j < 0)
                             throw new Exception("1992|" + prg.ToUpper());
                     }
-
-                    if (j > 0)
-                    {
-                        // Remove everything higher than this AppLevel location
-                        while (Program.CurrentApp.AppLevels.Count > j)
-                            Program.CurrentApp.AppLevels.RemoveAt(j + 1);
-
-                        Program.CurrentApp.CurrentAppLevel = j - 1;
-                    }
                 }
+                else
+                    j = Program.CurrentApp.AppLevels.Count - 1; // Go back one level
+
+                // Just making sure we get something that works
+                j = j < 1 ? 1 : j;
+
+                // Remove everything higher than this AppLevel location
+                while (Program.CurrentApp.AppLevels.Count > j)
+                    Program.CurrentApp.AppLevels.RemoveAt(j);
             }
             catch (Exception ex)
             {

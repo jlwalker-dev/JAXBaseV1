@@ -665,6 +665,10 @@ namespace JAXBase.XBase
          *------------------------------------------------------------------------------------------*/
         public virtual int AddProperty(string propertyName, JAXObjects.Token token)
         {
+            if (propertyName[0] == '_')
+            {
+                int iii = 0;
+            }
             int result = 0;
 
             propertyName = propertyName.ToLower();
@@ -704,9 +708,7 @@ namespace JAXBase.XBase
             string CompCode = "";
             int result = 0;
 
-            if (me.BaseClass.Equals("empty", StringComparison.OrdinalIgnoreCase))
-                result = 6598;
-            else if (UserProperties.ContainsKey(methodName))    // Is this trying to overwrite a property?
+            if (UserProperties.ContainsKey(methodName))    // Is this trying to overwrite a property?
                 result = 1738;
             else
             {
@@ -827,41 +829,59 @@ namespace JAXBase.XBase
 
             if (Methods.ContainsKey(methodName))
             {
-                //string mcall = Methods[methodName].PrgCall;
-                //AppIO.DebugLog($"DODEFAULT - Method {methodName} for class {UserProperties["class"].AsString()} - {me.Name} - {UserProperties["classid"].AsString()} - Source {mcall}");
-
                 switch (methodName)
                 {
                     case "addobject":
                         // TODO - Only certain classes can have objects added to them
-                        if (Program.CurrentApp.ParameterClassList.Count == 1 && Program.CurrentApp.ParameterClassList[0].token.Element.Type.Equals("O"))
+                        if (CanWriteObjects)
                         {
-                            // JAXBase can accept an object in ADDOBJECT()
-                            AddObject((JAXObjectWrapper)Program.CurrentApp.ParameterClassList[0].token.Element.Value).Wait();
-                        }
-                        else
-                        {
-                            // we're expecting cName, cClass [,aInit1, aInit2...]
-                            if (Program.CurrentApp.ParameterClassList.Count == 0)
-                                result = 1229;
+                            if (Program.CurrentApp.ParameterClassList.Count == 1 && Program.CurrentApp.ParameterClassList[0].token.Element.Type.Equals("O"))
+                            {
+                                // JAXBase can accept an object in ADDOBJECT()
+                                AddObject((JAXObjectWrapper)Program.CurrentApp.ParameterClassList[0].token.Element.Value).Wait();
+                            }
                             else
                             {
-                                List<JAXObjects.Token> ParameterList = [];
-                                foreach (ParameterClass p in Program.CurrentApp.ParameterClassList)
+                                // we're expecting cName, cClass [,aInit1, aInit2...]
+                                if (Program.CurrentApp.ParameterClassList.Count == 0)
+                                    result = 1229;
+                                else
                                 {
-                                    JAXObjects.Token t = new();
-                                    object? obj = AppHelper.GetParameterValue(p);
-                                    if (obj is null)
-                                        t.Element.MakeNull();
-                                    else
-                                        t.Element.Value = obj;
+                                    List<JAXObjects.Token> ParameterList = [];
+                                    foreach (ParameterClass p in Program.CurrentApp.ParameterClassList)
+                                    {
+                                        JAXObjects.Token t = new();
+                                        object? obj = AppHelper.GetParameterValue(p);
+                                        if (obj is null)
+                                            t.Element.MakeNull();
+                                        else
+                                            t.Element.Value = obj;
 
-                                    ParameterList.Add(t);
+                                        ParameterList.Add(t);
+                                    }
+
+                                    me.AddObjectUsingParameters(ParameterList).Wait();
                                 }
-
-                                me.AddObjectUsingParameters(ParameterList).Wait();
                             }
                         }
+                        else
+                            result = 3044;
+                        break;
+
+                    case "addproperty":
+                        string propertyName = "";
+                        JAXObjects.Token newVal = new();
+
+                        if (Program.CurrentApp.ParameterClassList.Count > 0)
+                        {
+                            if (Program.CurrentApp.ParameterClassList[0].Type.Equals("T"))
+                                propertyName = Program.CurrentApp.ParameterClassList[0].token.AsString();
+                        }
+
+                        if (Program.CurrentApp.ParameterClassList.Count > 1)
+                            newVal = Program.CurrentApp.ParameterClassList[1].token;
+
+                        AddProperty(propertyName, newVal);
                         break;
 
                     case "error":
@@ -909,8 +929,20 @@ namespace JAXBase.XBase
                         }
                         break;
 
+                    case "readmethod":
+                        AppIO.DebugLog($"Waiting on base support for method {methodName}");
+                        break;
+
+                    case "readproperty":
+                        AppIO.DebugLog($"Waiting on base support for method {methodName}");
+                        break;
+                      
                     case "refresh":
                         me.avaloniaObject?.InvalidateVisual();
+                        break;
+
+                    case "removeobject":
+                        AppIO.DebugLog($"Waiting on base support for method {methodName}");
                         break;
 
                     case "resettodefault":
@@ -919,7 +951,6 @@ namespace JAXBase.XBase
                             result = await ResetPropertyToDefault(Program.CurrentApp.ParameterClassList[0].token.AsString());
                         else
                             result = 1559;
-
                         break;
 
                     case "setfocus":
@@ -942,7 +973,12 @@ namespace JAXBase.XBase
                         result = await me.SetMethod(cMethodName, cSourceCode, lWriteNew);
                         break;
 
+                    case "writeproperty":
+                        AppIO.DebugLog($"Waiting on base support for method {methodName}");
+                        break;
+
                     default:
+                        AppIO.DebugLog($"No base support for method {methodName}");
                         break;
                 }
 

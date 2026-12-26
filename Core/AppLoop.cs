@@ -66,8 +66,8 @@ namespace JAXBase.Core
                 ThisObjectMethod = wrapperMethod
             };
 
-            Program.CurrentApp.AppLevels.Add(appLevel);
             Program.CurrentApp.CurrentAppLevel = Program.CurrentApp.AppLevels.Count();
+            Program.CurrentApp.AppLevels.Add(appLevel);
         }
 
 
